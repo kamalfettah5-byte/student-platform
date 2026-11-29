@@ -11,12 +11,21 @@ import UserSearch from './UserSearch'
 import { cn } from '../../utils/cn'
 import NotificationsPopover from '../../features/notifications/components/NotificationsPopover'
 
+function getWorkspaceLabel(user) {
+  if (!user) return 'Student workspace'
+  if (user.role === USER_ROLES.DIRECTOR) return 'Director workspace'
+  if (user.role === USER_ROLES.ASSOCIATION) return 'Association workspace'
+  if (isRepresentative(user)) return 'Representative workspace'
+  return 'Student workspace'
+}
+
 function Topbar() {
   const { currentUser, logout } = useAuth()
   const navigate = useNavigate()
   const location = useLocation()
 
   const roleLabel = getUserRoleLabel(currentUser)
+  const workspaceLabel = getWorkspaceLabel(currentUser)
   const creationAction = currentUser?.role === USER_ROLES.ASSOCIATION
     ? {
       label: 'Create Event',
@@ -58,7 +67,7 @@ function Topbar() {
 
       <div className="hidden min-w-0 lg:block">
         <p className="truncate text-sm font-bold text-slate-900 sm:text-base">{pageTitle}</p>
-        <p className="hidden text-xs text-slate-500 sm:block">Student workspace</p>
+        <p className="hidden text-xs text-slate-500 sm:block">{workspaceLabel}</p>
       </div>
 
       <UserSearch />

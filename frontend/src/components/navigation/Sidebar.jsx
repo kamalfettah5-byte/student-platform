@@ -60,7 +60,7 @@ function Sidebar() {
         'xl:shadow-[0_12px_36px_rgba(15,23,42,0.045)]',
       )}
     >
-      <div className="flex h-[72px] shrink-0 items-center border-b border-slate-100 px-6 xl:h-[76px] xl:px-5">
+      <div className="flex h-[72px] shrink-0 items-center border-b border-slate-100 bg-gradient-to-r from-emerald-50/60 to-blue-50/40 px-6 xl:h-[76px] xl:px-5">
           <NavLink
             to={ROUTES.HOME}
             aria-label="NEXUS — go to home"
