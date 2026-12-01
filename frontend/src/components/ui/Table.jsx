@@ -106,9 +106,9 @@ function TableHead({
   const { dense } = useContext(TableContext)
 
   const aligns = {
-    left: 'text-left',
+    left: 'text-start',
     center: 'text-center',
-    right: 'text-right',
+    right: 'text-end',
   }
 
   return (
@@ -136,9 +136,9 @@ function TableCell({
   const { dense } = useContext(TableContext)
 
   const aligns = {
-    left: 'text-left',
+    left: 'text-start',
     center: 'text-center',
-    right: 'text-right',
+    right: 'text-end',
   }
 
   return (

@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Alert, Badge, Button, Card, EmptyState, FormField, Select, Table } from '../../../components/ui'
 import { useAuth } from '../../../context/AuthContext'
+import { useTranslation } from '../../../context/PreferencesContext'
 import * as directorService from '../director.service'
 import DirectorPageHeader from '../components/DirectorPageHeader'
 
@@ -10,6 +11,7 @@ function isActiveRepresentative(student) {
 
 function RepresentativesPage() {
   const { currentUser } = useAuth()
+  const t = useTranslation()
   const [students, setStudents] = useState([])
   const [representatives, setRepresentatives] = useState([])
   const [classes, setClasses] = useState([])
@@ -81,7 +83,10 @@ function RepresentativesPage() {
     setSuccess('')
     try {
       const assigned = await directorService.assignRepresentative(studentId, classId, currentUser.id)
-      setSuccess(`${assigned.name} is now an active representative for ${classesById.get(classId)?.name || 'the selected class'}.`)
+      setSuccess(t('{name} is now an active representative for {class}.', {
+        name: assigned.name,
+        class: classesById.get(classId)?.name || t('the selected class'),
+      }))
       setStudentId('')
       setReload((count) => count + 1)
     } catch (assignError) {
@@ -97,7 +102,7 @@ function RepresentativesPage() {
     try {
       const updated = await directorService.deactivateRepresentative(student.id, currentUser.id)
       setRepresentatives((current) => current.filter((item) => item.id !== updated.id))
-      setSuccess(`${updated.name} is no longer an active representative.`)
+      setSuccess(t('{name} is no longer an active representative.', { name: updated.name }))
       setReload((count) => count + 1)
     } catch (deactivateError) {
       setActionError(deactivateError.message || 'The representative could not be deactivated.')
@@ -107,37 +112,41 @@ function RepresentativesPage() {
   return (
     <div className="mx-auto max-w-7xl min-w-0 space-y-5">
       <DirectorPageHeader
-        title="Representatives"
-        description="Assign active students to classes and manage their representative permissions."
+        title={t('Representatives')}
+        description={t('Assign active students to classes and manage their representative permissions.')}
       />
 
       {error && (
         <Alert
           variant="danger"
-          title="Representatives unavailable"
-          action={<Button size="sm" variant="outline" onClick={() => setReload((count) => count + 1)}>Try again</Button>}
+          title={t('Representatives unavailable')}
+          action={<Button size="sm" variant="outline" onClick={() => setReload((count) => count + 1)}>{t('Try again')}</Button>}
         >
-          {error}
+          {t(error)}
         </Alert>
       )}
-      {actionError && <Alert variant="danger" onClose={() => setActionError('')}>{actionError}</Alert>}
-      {success && <Alert variant="success" onClose={() => setSuccess('')}>{success}</Alert>}
+      {actionError && <Alert variant="danger" onClose={() => setActionError('')}>{t(actionError)}</Alert>}
+      {success && <Alert variant="success" onClose={() => setSuccess('')}>{t(success)}</Alert>}
 
       <Card className="min-w-0">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="text-base font-bold text-slate-900">Assign a representative</h2>
+          <h2 className="text-base font-bold text-slate-900">{t('Assign a representative')}</h2>
           {selectedClass && (
             <Badge variant={isClassFull ? 'warning' : 'primary'}>
-              {selectedClassActiveCount}/{maxRepresentatives} active
+              {selectedClassActiveCount}/{maxRepresentatives} {t('active')}
             </Badge>
           )}
         </div>
         <p className="mt-1 text-sm text-slate-500">
-          Each class can have up to {maxRepresentatives} active representatives. Deactivate an existing representative before transferring them to another class or freeing a slot.
+          {t('Each class can have up to {count} active representatives. Deactivate an existing representative before transferring them to another class or freeing a slot.', { count: maxRepresentatives })}
         </p>
         {isClassFull && (
           <Alert variant="warning" className="mt-3">
-            {selectedClass.name} has reached the maximum of {maxRepresentatives} active representatives ({selectedClassActiveCount}/{maxRepresentatives}). Deactivate an existing representative below to free a slot before assigning another student.
+            {t('{class} has reached the maximum of {count} active representatives ({active}/{count}). Deactivate an existing representative below to free a slot before assigning another student.', {
+              class: selectedClass.name,
+              count: maxRepresentatives,
+              active: selectedClassActiveCount,
+            })}
           </Alert>
         )}
         <form
@@ -145,7 +154,7 @@ function RepresentativesPage() {
           onSubmit={handleAssign}
         >
           <div className="min-w-0">
-            <FormField label="Class" id="representative-class" required>
+            <FormField label={t('Class')} id="representative-class" required>
               <Select
                 id="representative-class"
                 value={classId}
@@ -153,7 +162,7 @@ function RepresentativesPage() {
                   setClassId(event.target.value)
                   setStudentId('')
                 }}
-                placeholder="Choose a class"
+                placeholder={t('Choose a class')}
                 options={classes.map((studentClass) => ({
                   value: studentClass.id,
                   label: `${studentClass.name} (${activeCountByClassId.get(studentClass.id) ?? 0}/${maxRepresentatives})`,
@@ -164,12 +173,12 @@ function RepresentativesPage() {
             </FormField>
           </div>
           <div className="min-w-0">
-            <FormField label="Student" id="representative-student" required>
+            <FormField label={t('Student')} id="representative-student" required>
               <Select
                 id="representative-student"
                 value={studentId}
                 onChange={(event) => setStudentId(event.target.value)}
-                placeholder="Choose an active student"
+                placeholder={t('Choose an active student')}
                 options={eligibleStudents.map((student) => ({
                   value: student.id,
                   label: `${student.name}${student.classId ? ` — ${classesById.get(student.classId)?.name || student.classId}` : ''}`,
@@ -185,18 +194,18 @@ function RepresentativesPage() {
             disabled={!classId || !studentId || busy || isClassFull}
             className="w-full md:col-span-2 lg:col-span-1 lg:w-auto"
           >
-            Assign representative
+            {t('Assign representative')}
           </Button>
         </form>
       </Card>
 
       {loading ? (
-        <Card role="status" className="text-sm text-slate-500">Loading representatives…</Card>
+        <Card role="status" className="text-sm text-slate-500">{t('Loading representatives…')}</Card>
       ) : !error && activeRepresentatives.length === 0 ? (
-        <Card><EmptyState title="No active representatives" description="Assign an active student to begin managing class representatives." /></Card>
+        <Card><EmptyState title={t('No active representatives')} description={t('Assign an active student to begin managing class representatives.')} /></Card>
       ) : !error && (
         <>
-          <ul aria-label="Active class representatives" className="space-y-3 md:hidden">
+          <ul aria-label={t('Active class representatives')} className="space-y-3 md:hidden">
             {activeRepresentatives.map((student) => {
               const assignedClass = classesById.get(student.classId)
               return (
@@ -207,8 +216,8 @@ function RepresentativesPage() {
                       <p className="break-all text-xs text-slate-500">{student.email}</p>
                     </div>
                     <div className="text-sm text-slate-600">
-                      <span className="text-xs font-semibold uppercase tracking-wide text-slate-400">Assigned class: </span>
-                      <span className="font-medium text-slate-800">{assignedClass?.name || 'Unassigned'}</span>
+                      <span className="text-xs font-semibold uppercase tracking-wide text-slate-400">{t('Assigned class: ')}</span>
+                      <span className="font-medium text-slate-800">{assignedClass?.name || t('Unassigned')}</span>
                     </div>
                     <Button
                       size="sm"
@@ -216,7 +225,7 @@ function RepresentativesPage() {
                       onClick={() => handleDeactivate(student)}
                       className="w-full"
                     >
-                      Deactivate
+                      {t('Deactivate')}
                     </Button>
                   </Card>
                 </li>
@@ -225,12 +234,12 @@ function RepresentativesPage() {
           </ul>
 
           <div className="hidden md:block">
-            <Table aria-label="Class representatives">
+            <Table aria-label={t('Class representatives')}>
               <Table.Header>
                 <Table.Row>
-                  <Table.Head>Representative</Table.Head>
-                  <Table.Head>Assigned class</Table.Head>
-                  <Table.Head align="right">Actions</Table.Head>
+                  <Table.Head>{t('Representative')}</Table.Head>
+                  <Table.Head>{t('Assigned class')}</Table.Head>
+                  <Table.Head align="right">{t('Actions')}</Table.Head>
                 </Table.Row>
               </Table.Header>
               <Table.Body>
@@ -242,10 +251,10 @@ function RepresentativesPage() {
                         <p className="font-semibold text-slate-900">{student.name}</p>
                         <p className="text-xs text-slate-500">{student.email}</p>
                       </Table.Cell>
-                      <Table.Cell>{assignedClass?.name || 'Unassigned'}</Table.Cell>
+                      <Table.Cell>{assignedClass?.name || t('Unassigned')}</Table.Cell>
                       <Table.Cell align="right">
                         <Button size="sm" variant="outline" onClick={() => handleDeactivate(student)}>
-                          Deactivate
+                          {t('Deactivate')}
                         </Button>
                       </Table.Cell>
                     </Table.Row>

@@ -4,8 +4,10 @@ import { Alert, Button, Card } from '../../../components/ui'
 import { ROUTES } from '../../../constants/routes'
 import * as profilesService from '../profiles.service'
 import ProfileDetails from './ProfileDetails'
+import { useTranslation } from '../../../context/PreferencesContext'
 
 function PublicProfilePage() {
+  const t = useTranslation()
   const { userId } = useParams()
   const [profile, setProfile] = useState(null)
   const [error, setError] = useState('')
@@ -46,19 +48,19 @@ function PublicProfilePage() {
   return (
     <div className="mx-auto max-w-2xl space-y-5">
       <Link to={ROUTES.FEED} className="inline-flex text-sm font-semibold text-violet-700 hover:text-violet-900">
-        ← Back to feed
+        ← {t('Back to feed')}
       </Link>
-      {loading && <Card role="status" className="text-sm text-slate-500">Loading profile…</Card>}
+      {loading && <Card role="status" className="text-sm text-slate-500">{t('Loading profile…')}</Card>}
       {!loading && error && (
         <Alert
           variant="danger"
-          title="Profile unavailable"
+          title={t('Profile unavailable')}
           action={<Button size="sm" variant="outline" onClick={() => {
             setLoadedUserId(null)
             setReload((count) => count + 1)
-          }}>Try again</Button>}
+          }}>{t('Try again')}</Button>}
         >
-          {error}
+          {t(error)}
         </Alert>
       )}
       {!loading && profile && <ProfileDetails profile={profile} headingLevel={1} />}

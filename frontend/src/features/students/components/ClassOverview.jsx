@@ -5,8 +5,10 @@ import { classes } from '../../../mocks/data/classes'
 import { ROUTES } from '../../../constants/routes'
 import { isRepresentative } from '../../../constants/navigation'
 import * as usersService from '../../users/users.service'
+import { useTranslation } from '../../../context/PreferencesContext'
 
 function ClassOverview() {
+  const t = useTranslation()
   const studentClass = classes[0]
   const representativeIds = [
     studentClass?.representativeId,
@@ -59,7 +61,7 @@ function ClassOverview() {
   return (
     <Card padding="sm" aria-labelledby="class-overview-heading" className="rounded-2xl border-slate-200/75 p-5 shadow-[0_6px_18px_rgba(15,23,42,0.025)]">
       <Card.Header className="pb-4">
-        <Card.Title id="class-overview-heading" className="text-base">My class</Card.Title>
+        <Card.Title id="class-overview-heading" className="text-base">{t('My class')}</Card.Title>
       </Card.Header>
 
       <div>
@@ -74,12 +76,12 @@ function ClassOverview() {
           <div className="mt-4 flex min-w-0 items-center gap-3 rounded-xl bg-violet-50/70 p-3">
             <Link
               to={ROUTES.USER_PROFILE(primaryRepresentative.id)}
-              aria-label={`View ${primaryRepresentative.name}'s profile`}
+              aria-label={t("View {name}'s profile", { name: primaryRepresentative.name })}
             >
               <Avatar
                 src={primaryRepresentative.avatarUrl}
                 name={primaryRepresentative.name}
-                alt={`${primaryRepresentative.name}, class representative`}
+                alt={t('{name}, class representative', { name: primaryRepresentative.name })}
                 size="sm"
               />
             </Link>
@@ -90,20 +92,20 @@ function ClassOverview() {
               >
                 {primaryRepresentative.name}
               </Link>
-              <Badge variant="primary" size="xs">Primary representative</Badge>
+              <Badge variant="primary" size="xs">{t('Primary representative')}</Badge>
             </div>
           </div>
         )}
 
         {activeRepresentatives.length > 0 && (
           <div className="mt-3">
-            <p className="text-xs font-medium text-slate-500">Active representatives</p>
+            <p className="text-xs font-medium text-slate-500">{t('Active representatives')}</p>
             <div className="mt-2 flex flex-wrap gap-2">
               {activeRepresentatives.map((activeRepresentative) => (
                 <Link
                   key={activeRepresentative.id}
                   to={ROUTES.USER_PROFILE(activeRepresentative.id)}
-                  aria-label={`View ${activeRepresentative.name}'s profile`}
+                  aria-label={t("View {name}'s profile", { name: activeRepresentative.name })}
                 >
                   <Badge variant="outline" size="sm">{activeRepresentative.name}</Badge>
                 </Link>
@@ -115,9 +117,9 @@ function ClassOverview() {
         <NavLink
           to={ROUTES.ISSUES}
           className="mt-4 inline-flex min-h-9 items-center text-sm font-semibold text-violet-700 hover:text-violet-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500"
-          aria-label={`View issues for ${studentClass?.name || 'my class'}`}
+          aria-label={t('View issues for {class}', { class: studentClass?.name || t('my class') })}
         >
-          View class information and issues
+          {t('View class information and issues')}
         </NavLink>
       </div>
     </Card>

@@ -1,4 +1,5 @@
 import { cn } from '../../utils/cn'
+import { useTranslation } from '../../context/PreferencesContext'
 
 const variants = {
   info: {
@@ -58,6 +59,7 @@ function Alert({
   className,
   ...props
 }) {
+  const t = useTranslation()
   const currentVariant = variants[variant] ?? variants.info
   const renderedIcon = icon ?? currentVariant.defaultIcon
 
@@ -91,8 +93,8 @@ function Alert({
         <button
           type="button"
           onClick={onClose}
-          aria-label="Dismiss alert"
-          className="shrink-0 -mr-1 -mt-1 rounded-lg p-1.5 text-slate-400 hover:bg-black/5 hover:text-slate-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 transition-colors"
+          aria-label={t('Dismiss alert')}
+          className="shrink-0 -me-1 -mt-1 rounded-lg p-1.5 text-slate-400 hover:bg-black/5 hover:text-slate-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 transition-colors"
         >
           <svg className="size-4" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
             <path d="M6.28 5.22a.75.75 0 0 0-1.06 1.06L8.94 10l-3.72 3.72a.75.75 0 1 0 1.06 1.06L10 11.06l3.72 3.72a.75.75 0 1 0 1.06-1.06L11.06 10l3.72-3.72a.75.75 0 0 0-1.06-1.06L10 8.94 6.28 5.22Z" />

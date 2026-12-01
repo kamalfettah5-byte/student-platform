@@ -3,6 +3,7 @@ import { Alert, Badge, Button, Card, ConfirmDialog, EmptyState, Input, Select, T
 import { getUserRoleLabel, isRepresentative } from '../../../constants/navigation'
 import { USER_ROLES } from '../../../constants/roles'
 import { useAuth } from '../../../context/AuthContext'
+import { useTranslation } from '../../../context/PreferencesContext'
 import * as directorService from '../director.service'
 import DirectorPageHeader from '../components/DirectorPageHeader'
 
@@ -20,6 +21,7 @@ function getRoleFilterValue(user) {
 
 function StudentsPage() {
   const { currentUser } = useAuth()
+  const t = useTranslation()
   const [users, setUsers] = useState([])
   const [classes, setClasses] = useState([])
   const [loading, setLoading] = useState(true)
@@ -75,7 +77,7 @@ function StudentsPage() {
     try {
       await directorService.deleteUser(deleteTarget.id, currentUser.id)
       setUsers((current) => current.filter((user) => user.id !== deleteTarget.id))
-      setSuccess(`${deleteTarget.name}'s account was deleted.`)
+      setSuccess(t('{name}’s account was deleted.', { name: deleteTarget.name }))
     } catch (deleteError) {
       setActionError(deleteError.message || 'The user account could not be deleted.')
     } finally {
@@ -87,54 +89,54 @@ function StudentsPage() {
   return (
     <div className="mx-auto max-w-7xl space-y-5">
       <DirectorPageHeader
-        title="User Deletion"
-        description="Search student, representative, and association accounts and delete eligible users."
+        title={t('User Deletion')}
+        description={t('Search student, representative, and association accounts and delete eligible users.')}
       />
 
       {error && (
         <Alert
           variant="danger"
-          title="Users unavailable"
-          action={<Button size="sm" variant="outline" onClick={() => setReload((count) => count + 1)}>Try again</Button>}
+          title={t('Users unavailable')}
+          action={<Button size="sm" variant="outline" onClick={() => setReload((count) => count + 1)}>{t('Try again')}</Button>}
         >
-          {error}
+          {t(error)}
         </Alert>
       )}
-      {actionError && <Alert variant="danger" onClose={() => setActionError('')}>{actionError}</Alert>}
-      {success && <Alert variant="success" onClose={() => setSuccess('')}>{success}</Alert>}
+      {actionError && <Alert variant="danger" onClose={() => setActionError('')}>{t(actionError)}</Alert>}
+      {success && <Alert variant="success" onClose={() => setSuccess('')}>{t(success)}</Alert>}
 
       <Card className="flex flex-col gap-3 sm:flex-row sm:items-end">
         <Input
-          label="Search users"
+          label={t('Search users')}
           value={search}
           onChange={(event) => setSearch(event.target.value)}
-          placeholder="Name or email"
+          placeholder={t('Name or email')}
         />
         <Select
-          label="User type"
+          label={t('User type')}
           value={roleFilter}
           onChange={(event) => setRoleFilter(event.target.value)}
           options={[
-            { value: 'ALL', label: 'All users' },
-            { value: 'STUDENT', label: 'Students' },
-            { value: 'REPRESENTATIVE', label: 'Class Representatives' },
-            { value: 'ASSOCIATION', label: 'Associations' },
+            { value: 'ALL', label: t('All users') },
+            { value: 'STUDENT', label: t('Students') },
+            { value: 'REPRESENTATIVE', label: t('Class Representatives') },
+            { value: 'ASSOCIATION', label: t('Associations') },
           ]}
         />
       </Card>
 
       {loading ? (
-        <Card role="status" className="text-sm text-slate-500">Loading users…</Card>
+        <Card role="status" className="text-sm text-slate-500">{t('Loading users…')}</Card>
       ) : !error && visibleUsers.length === 0 ? (
-        <Card><EmptyState title="No users found" description="Try a different search or user type filter." /></Card>
+        <Card><EmptyState title={t('No users found')} description={t('Try a different search or user type filter.')} /></Card>
       ) : !error && (
-        <Table aria-label="User accounts">
+        <Table aria-label={t('User accounts')}>
           <Table.Header>
             <Table.Row>
-              <Table.Head>User</Table.Head>
-              <Table.Head>Role</Table.Head>
-              <Table.Head>Class / Affiliation</Table.Head>
-              <Table.Head align="right">Actions</Table.Head>
+              <Table.Head>{t('User')}</Table.Head>
+              <Table.Head>{t('Role')}</Table.Head>
+              <Table.Head>{t('Class / Affiliation')}</Table.Head>
+              <Table.Head align="right">{t('Actions')}</Table.Head>
             </Table.Row>
           </Table.Header>
           <Table.Body>
@@ -146,13 +148,13 @@ function StudentsPage() {
                 </Table.Cell>
                 <Table.Cell>
                   <Badge variant={isRepresentative(user) ? 'primary' : 'outline'}>
-                    {getUserRoleLabel(user)}
+                    {t(getUserRoleLabel(user))}
                   </Badge>
                 </Table.Cell>
-                <Table.Cell>{getAffiliation(user, classesById)}</Table.Cell>
+                <Table.Cell>{t(getAffiliation(user, classesById))}</Table.Cell>
                 <Table.Cell align="right">
                   <div className="flex flex-wrap justify-end gap-2">
-                    <Button size="sm" variant="danger" onClick={() => setDeleteTarget(user)}>Delete</Button>
+                    <Button size="sm" variant="danger" onClick={() => setDeleteTarget(user)}>{t('Delete')}</Button>
                   </div>
                 </Table.Cell>
               </Table.Row>
@@ -165,11 +167,11 @@ function StudentsPage() {
         isOpen={Boolean(deleteTarget)}
         onClose={() => !deleting && setDeleteTarget(null)}
         onConfirm={handleDeleteUser}
-        title="Delete this user account?"
+        title={t('Delete this user account?')}
         message={deleteTarget
-          ? `Delete ${deleteTarget.name}? Accounts referenced by platform records cannot be deleted.`
+          ? t('Delete {name}? Accounts referenced by platform records cannot be deleted.', { name: deleteTarget.name })
           : ''}
-        confirmText="Delete user"
+        confirmText={t('Delete user')}
         isLoading={deleting}
       />
     </div>

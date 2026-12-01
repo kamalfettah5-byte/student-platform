@@ -111,8 +111,8 @@ function AccordionTrigger({
       disabled={disabled}
       onClick={toggle}
       className={cn(
-        'flex w-full items-center justify-between p-4.5 text-left text-sm font-semibold text-slate-800 transition-colors cursor-pointer select-none',
-        'hover:bg-slate-50 hover:text-slate-900',
+        'flex w-full items-center justify-between p-4.5 text-start text-sm font-semibold text-slate-800 transition-colors cursor-pointer select-none',
+        'text-start hover:bg-slate-50 hover:text-slate-900',
         'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 focus-visible:ring-inset',
         'disabled:cursor-not-allowed disabled:opacity-50',
         className,

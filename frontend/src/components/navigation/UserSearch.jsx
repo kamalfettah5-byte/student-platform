@@ -4,6 +4,7 @@ import { getUserRoleLabel } from '../../constants/navigation'
 import { ROUTES } from '../../constants/routes'
 import { Avatar, SearchInput } from '../ui'
 import * as usersService from '../../features/users/users.service'
+import { useTranslation } from '../../context/PreferencesContext'
 
 function getSearchRole(user) {
   const role = getUserRoleLabel(user)
@@ -11,6 +12,7 @@ function getSearchRole(user) {
 }
 
 function UserSearch() {
+  const t = useTranslation()
   const [query, setQuery] = useState('')
   const [isOpen, setIsOpen] = useState(false)
   const [activeIndex, setActiveIndex] = useState(0)
@@ -34,12 +36,12 @@ function UserSearch() {
           setSearchResult({
             key: searchKey,
             users: [],
-            error: error.message || 'People could not be loaded.',
+            error: error.message || t('People could not be loaded.'),
           })
         }
       })
     return () => { active = false }
-  }, [searchKey])
+  }, [searchKey, t])
 
   const resultIsCurrent = searchResult.key === searchKey
   const matches = useMemo(() => {
@@ -110,12 +112,12 @@ function UserSearch() {
         }}
         onKeyDown={handleKeyDown}
         role="combobox"
-        aria-label="Search people"
+        aria-label={t('Search people')}
         aria-controls={listboxId}
         aria-expanded={isOpen}
         aria-autocomplete="list"
         aria-activedescendant={activeOptionId}
-        placeholder="Search people"
+        placeholder={t('Search people')}
         size="sm"
         wrapperClassName="w-full"
         className="min-w-0 rounded-xl bg-slate-50 focus:bg-white"
@@ -128,11 +130,11 @@ function UserSearch() {
         >
           {!normalizedQuery ? (
             <p role="status" className="px-4 py-3 text-sm text-slate-500">
-              Search for students, directors, associations, or representatives.
+              {t('Search for students, directors, associations, or representatives.')}
             </p>
           ) : !resultIsCurrent ? (
             <p role="status" className="px-4 py-3 text-sm text-slate-500">
-              Searching people…
+              {t('Searching people…')}
             </p>
           ) : searchResult.error ? (
             <p role="alert" className="px-4 py-3 text-sm text-red-700">
@@ -140,17 +142,17 @@ function UserSearch() {
               <button
                 type="button"
                 onClick={() => setSearchRevision((revision) => revision + 1)}
-                className="ml-2 font-semibold underline"
+                className="ms-2 font-semibold underline"
               >
-                Try again
+                {t('Try again')}
               </button>
             </p>
           ) : matches.length === 0 ? (
             <p role="status" className="px-4 py-3 text-sm text-slate-500">
-              No people found for “{query.trim()}”.
+              {t('No people found for “{query}”.', { query: query.trim() })}
             </p>
           ) : (
-            <div role="listbox" aria-label="People search results">
+            <div role="listbox" aria-label={t('People search results')}>
               {matches.map((user, index) => {
                 return (
                   <button
@@ -162,7 +164,7 @@ function UserSearch() {
                     tabIndex={-1}
                     onMouseEnter={() => setActiveIndex(index)}
                     onClick={() => selectUser(user)}
-                    className="flex w-full min-w-0 items-center gap-3 px-3 py-2.5 text-left hover:bg-violet-50 focus-visible:bg-violet-50 focus-visible:outline-none"
+                    className="flex w-full min-w-0 items-center gap-3 px-3 py-2.5 text-start hover:bg-violet-50 focus-visible:bg-violet-50 focus-visible:outline-none"
                   >
                     <Avatar
                       src={user.avatarUrl}
@@ -175,7 +177,7 @@ function UserSearch() {
                         {user.name}
                       </span>
                       <span className="block truncate text-xs text-slate-500">
-                        {getSearchRole(user)}
+                        {t(getSearchRole(user))}
                       </span>
                     </span>
                   </button>

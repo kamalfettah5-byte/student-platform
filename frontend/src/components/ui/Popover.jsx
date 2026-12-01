@@ -1,18 +1,7 @@
 import { useState, useRef, useEffect, isValidElement } from 'react'
+import { createPortal } from 'react-dom'
 import { cn } from '../../utils/cn'
-
-const sidePositions = {
-  bottom: {
-    left: 'top-full left-0 mt-2',
-    right: 'top-full right-0 mt-2',
-    center: 'top-full left-1/2 -translate-x-1/2 mt-2',
-  },
-  top: {
-    left: 'bottom-full left-0 mb-2',
-    right: 'bottom-full right-0 mb-2',
-    center: 'bottom-full left-1/2 -translate-x-1/2 mb-2',
-  },
-}
+import { useFloatingPosition } from './useFloatingPosition'
 
 function Popover({
   trigger,
@@ -26,9 +15,17 @@ function Popover({
   const [internalOpen, setInternalOpen] = useState(false)
   const containerRef = useRef(null)
   const triggerRef = useRef(null)
+  const popoverRef = useRef(null)
 
   const isControlled = isOpen !== undefined
   const open = isControlled ? isOpen : internalOpen
+  const position = useFloatingPosition({
+    open,
+    anchorRef: triggerRef,
+    panelRef: popoverRef,
+    side,
+    align,
+  })
 
   const setOpen = (next) => {
     if (!isControlled) {
@@ -43,7 +40,11 @@ function Popover({
     if (!open) return
 
     function handleClickOutside(event) {
-      if (containerRef.current && !containerRef.current.contains(event.target)) {
+      if (
+        containerRef.current &&
+        !containerRef.current.contains(event.target) &&
+        !popoverRef.current?.contains(event.target)
+      ) {
         if (!isControlled) {
           setInternalOpen(false)
         }
@@ -142,22 +143,30 @@ function Popover({
   }
 
   return (
-    <div ref={containerRef} className="relative inline-block text-left">
+    <div ref={containerRef} className="relative inline-block text-start">
       {renderTrigger()}
 
-      {open && (
+      {open && typeof document !== 'undefined' && createPortal(
         <div
+          ref={popoverRef}
           role="dialog"
           aria-modal="false"
+          data-side={position?.side || side}
+          style={{
+            position: 'fixed',
+            left: position?.left ?? 8,
+            top: position?.top ?? 8,
+            maxHeight: position?.maxHeight,
+          }}
           className={cn(
-            'absolute z-50 min-w-56 rounded-xl border border-slate-200 bg-white p-4 shadow-xl',
+            'z-50 min-w-[min(14rem,calc(100vw-1rem))] max-w-[calc(100vw-1rem)] overflow-y-auto rounded-xl border border-slate-200 bg-white p-4 shadow-xl',
             'transition-all duration-150 animate-in fade-in zoom-in-95',
-            sidePositions[side]?.[align] ?? sidePositions.bottom.center,
             className,
           )}
         >
           {children}
-        </div>
+        </div>,
+        document.body,
       )}
     </div>
   )

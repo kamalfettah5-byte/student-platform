@@ -37,7 +37,7 @@ function Input({
   const inputElement = (
     <div className="relative flex items-center">
       {leftIcon && (
-        <div className="pointer-events-none absolute left-3 flex items-center text-slate-400">
+        <div className="pointer-events-none absolute start-3 flex items-center text-slate-400">
           {leftIcon}
         </div>
       )}
@@ -57,8 +57,8 @@ function Input({
           'focus:outline-none focus:ring-2 focus:ring-violet-500/20 focus:border-violet-500',
           'disabled:cursor-not-allowed disabled:bg-slate-100 disabled:opacity-60',
           sizes[size] ?? sizes.md,
-          leftIcon && 'pl-10',
-          rightIcon && 'pr-10',
+          leftIcon && 'ps-10',
+          rightIcon && 'pe-10',
           effectiveError
             ? 'border-red-500 focus:border-red-500 focus:ring-red-500/20'
             : 'border-slate-200 hover:border-slate-300',
@@ -68,7 +68,7 @@ function Input({
       />
 
       {rightIcon && (
-        <div className="absolute right-3 flex items-center text-slate-400">
+        <div className="absolute end-3 flex items-center text-slate-400">
           {rightIcon}
         </div>
       )}
@@ -88,7 +88,7 @@ function Input({
         >
           {label}
           {effectiveRequired && (
-            <span className="ml-1 text-red-500" aria-hidden="true">
+            <span className="ms-1 text-red-500" aria-hidden="true">
               *
             </span>
           )}

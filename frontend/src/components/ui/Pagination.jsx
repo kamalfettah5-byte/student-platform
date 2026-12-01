@@ -1,4 +1,5 @@
 import { cn } from '../../utils/cn'
+import { useTranslation } from '../../context/PreferencesContext'
 
 function generatePaginationRange(currentPage, totalPages, siblingCount = 1) {
   if (totalPages <= 0) return []
@@ -56,6 +57,7 @@ function Pagination({
   className,
   ...props
 }) {
+  const t = useTranslation()
   if (!totalPages || totalPages <= 1) return null
 
   const validCurrentPage = Math.max(1, Math.min(currentPage, totalPages))
@@ -71,7 +73,7 @@ function Pagination({
   return (
     <nav
       role="navigation"
-      aria-label="Pagination"
+      aria-label={t('Pagination')}
       className={cn('flex items-center justify-center gap-1 select-none', className)}
       {...props}
     >
@@ -80,7 +82,7 @@ function Pagination({
           type="button"
           onClick={() => handlePageClick(1)}
           disabled={disabled || validCurrentPage === 1}
-          aria-label="Go to first page"
+          aria-label={t('Go to first page')}
           className="flex size-9 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 transition-colors hover:bg-slate-50 hover:text-slate-900 disabled:pointer-events-none disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 cursor-pointer"
         >
           «
@@ -92,7 +94,7 @@ function Pagination({
           type="button"
           onClick={() => handlePageClick(validCurrentPage - 1)}
           disabled={disabled || validCurrentPage === 1}
-          aria-label="Go to previous page"
+          aria-label={t('Go to previous page')}
           className="flex size-9 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 transition-colors hover:bg-slate-50 hover:text-slate-900 disabled:pointer-events-none disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 cursor-pointer"
         >
           <svg className="size-4" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
@@ -122,7 +124,7 @@ function Pagination({
             onClick={() => handlePageClick(page)}
             disabled={disabled}
             aria-current={isCurrent ? 'page' : undefined}
-            aria-label={`Page ${page}`}
+            aria-label={t('Page {page}', { page })}
             className={cn(
               'flex size-9 items-center justify-center rounded-lg text-sm font-medium transition-colors duration-150',
               'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500',
@@ -142,7 +144,7 @@ function Pagination({
           type="button"
           onClick={() => handlePageClick(validCurrentPage + 1)}
           disabled={disabled || validCurrentPage === totalPages}
-          aria-label="Go to next page"
+          aria-label={t('Go to next page')}
           className="flex size-9 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 transition-colors hover:bg-slate-50 hover:text-slate-900 disabled:pointer-events-none disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 cursor-pointer"
         >
           <svg className="size-4" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
@@ -156,7 +158,7 @@ function Pagination({
           type="button"
           onClick={() => handlePageClick(totalPages)}
           disabled={disabled || validCurrentPage === totalPages}
-          aria-label="Go to last page"
+          aria-label={t('Go to last page')}
           className="flex size-9 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 transition-colors hover:bg-slate-50 hover:text-slate-900 disabled:pointer-events-none disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 cursor-pointer"
         >
           »

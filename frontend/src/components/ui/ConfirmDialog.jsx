@@ -51,7 +51,7 @@ function ConfirmDialog({
       aria-describedby="confirm-dialog-description"
       {...props}
     >
-      <div className="flex flex-col items-center text-center sm:items-start sm:text-left">
+      <div className="flex flex-col items-center text-center sm:items-start sm:text-start">
         <div className="flex flex-col sm:flex-row items-center sm:items-start gap-3.5">
           <div
             className={`flex size-11 shrink-0 items-center justify-center rounded-xl ${iconColors[variant] ?? iconColors.danger}`}

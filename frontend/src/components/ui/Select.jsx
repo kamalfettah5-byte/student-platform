@@ -3,9 +3,9 @@ import { cn } from '../../utils/cn'
 import { useFormField } from './formFieldContext'
 
 const sizes = {
-  sm: 'h-9 px-3 pr-8 text-xs',
-  md: 'h-11 px-3.5 pr-10 text-sm',
-  lg: 'h-12 px-4 pr-11 text-base',
+  sm: 'h-9 ps-3 pe-8 text-xs',
+  md: 'h-11 ps-3.5 pe-10 text-sm',
+  lg: 'h-12 ps-4 pe-11 text-base',
 }
 
 function Select({
@@ -83,7 +83,7 @@ function Select({
           })}
       </select>
 
-      <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3 text-slate-400">
+      <div className="pointer-events-none absolute inset-y-0 end-0 flex items-center pe-3 text-slate-400">
         <svg
           className="size-4.5"
           xmlns="http://www.w3.org/2000/svg"
@@ -114,7 +114,7 @@ function Select({
         >
           {label}
           {effectiveRequired && (
-            <span className="ml-1 text-red-500" aria-hidden="true">
+            <span className="ms-1 text-red-500" aria-hidden="true">
               *
             </span>
           )}

@@ -5,9 +5,14 @@ import NavigationIcon from '../../../components/navigation/NavigationIcon'
 import { useAuth } from '../../../context/AuthContext'
 import { formatDate } from '../../../utils/formatDate'
 import * as notificationsService from '../notifications.service'
+import { formatNotificationMessage } from '../notificationPresentation'
+import { useTranslation } from '../../../context/PreferencesContext'
+import { getCurrentLocale } from '../../../utils/locale'
 
 function NotificationsPopover() {
   const { currentUser } = useAuth()
+  const t = useTranslation()
+  const locale = getCurrentLocale()
   const [notificationState, setNotificationState] = useState({ userId: null, notifications: [] })
   const [isOpen, setIsOpen] = useState(false)
   const [loading, setLoading] = useState(false)
@@ -24,11 +29,11 @@ function NotificationsPopover() {
         notifications: await notificationsService.getAllForUser(userId),
       })
     } catch (loadError) {
-      setError(loadError.message || 'Notifications could not be loaded.')
+      setError(t(loadError.message || 'Notifications could not be loaded.'))
     } finally {
       setLoading(false)
     }
-  }, [userId])
+  }, [userId, t])
 
   useEffect(() => {
     if (!userId) return undefined
@@ -63,7 +68,7 @@ function NotificationsPopover() {
         : current)
       setError('')
     } catch (markError) {
-      setError(markError.message || 'This notification could not be marked as read.')
+      setError(t(markError.message || 'This notification could not be marked as read.'))
     }
   }
 
@@ -75,7 +80,7 @@ function NotificationsPopover() {
       })
       setError('')
     } catch (markError) {
-      setError(markError.message || 'Notifications could not be marked as read.')
+      setError(t(markError.message || 'Notifications could not be marked as read.'))
     }
   }
 
@@ -84,14 +89,14 @@ function NotificationsPopover() {
       trigger={(
         <button
           type="button"
-          aria-label={unreadCount ? `Notifications, ${unreadCount} unread` : 'Notifications'}
+          aria-label={unreadCount ? `${t('Notifications')}, ${unreadCount} ${t('unread')}` : t('Notifications')}
           className="relative inline-flex size-10 items-center justify-center rounded-lg text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500"
         >
           <NavigationIcon name="bell" />
           {unreadCount > 0 && (
             <span
               aria-hidden="true"
-              className="absolute -right-0.5 -top-0.5 flex min-h-5 min-w-5 items-center justify-center rounded-full bg-rose-600 px-1 text-[10px] font-bold leading-none text-white ring-2 ring-white"
+              className="absolute -end-0.5 -top-0.5 flex min-h-5 min-w-5 items-center justify-center rounded-full bg-rose-600 px-1 text-[10px] font-bold leading-none text-white ring-2 ring-white"
             >
               {unreadCount > 99 ? '99+' : unreadCount}
             </span>
@@ -102,19 +107,19 @@ function NotificationsPopover() {
       align="right"
       isOpen={isOpen}
       onOpenChange={handleOpenChange}
-      className="w-[min(22rem,calc(100vw-1.5rem))] overflow-hidden p-0"
+      className="w-[min(22rem,calc(100vw-1.5rem))] p-0"
     >
-      <section aria-label="Notifications">
+      <section aria-label={t('Notifications')}>
         <header className="flex items-center justify-between gap-3 border-b border-slate-100 px-4 py-3">
           <div>
-            <h2 className="text-sm font-bold text-slate-900">Notifications</h2>
+            <h2 className="text-sm font-bold text-slate-900">{t('Notifications')}</h2>
             <p className="mt-0.5 text-xs text-slate-500">
-              {unreadCount ? `${unreadCount} unread` : 'You’re all caught up'}
+              {unreadCount ? `${unreadCount} ${t('unread')}` : t('You’re all caught up')}
             </p>
           </div>
           {unreadCount > 0 && (
             <Button size="xs" variant="ghost" onClick={markAllAsRead}>
-              Mark all read
+              {t('Mark all read')}
             </Button>
           )}
         </header>
@@ -123,26 +128,33 @@ function NotificationsPopover() {
           <Alert
             variant="danger"
             className="m-3"
-            action={<Button size="xs" variant="outline" onClick={loadNotifications}>Retry</Button>}
+            action={<Button size="xs" variant="outline" onClick={loadNotifications}>{t('Retry')}</Button>}
           >
             {error}
           </Alert>
         )}
         {loading ? (
           <p role="status" className="px-4 py-6 text-center text-sm text-slate-500">
-            Loading notifications…
+            {t('Loading notifications…')}
           </p>
         ) : notifications.length === 0 ? (
           <div className="px-4 py-5">
-            <EmptyState title="No notifications" description="Important updates will appear here." />
+            <EmptyState title={t('No notifications')} description={t('Important updates will appear here.')} />
           </div>
         ) : (
           <ul className="max-h-[min(65vh,28rem)] divide-y divide-slate-100 overflow-y-auto">
-            {notifications.map((notification) => (
-              <li
-                key={notification.id}
-                className={`flex gap-3 px-4 py-3 ${notification.readAt ? '' : 'bg-indigo-50/60'}`}
-              >
+            {notifications.map((notification) => {
+              const itemTypeLabel = {
+                POST: 'POST',
+                EVENT: 'EVENT',
+                CLASS_ISSUE: 'Class Issue',
+              }[notification.itemType] || notification.itemType
+              const message = formatNotificationMessage(notification, t, locale)
+              return (
+                <li
+                  key={notification.id}
+                  className={`flex gap-3 px-4 py-3 ${notification.readAt ? '' : 'bg-indigo-50/60'}`}
+                >
                 <Avatar
                   src={notification.creatorAvatar}
                   name={notification.creatorName || notification.associationName || notification.directorName}
@@ -150,18 +162,19 @@ function NotificationsPopover() {
                 />
                 <div className="min-w-0 flex-1">
                   {notification.href ? (
-                    <Link
-                      to={notification.href}
-                      className="block text-sm leading-5 text-slate-700 hover:text-violet-700"
-                      aria-label={`Open ${notification.itemType === 'CLASS_ISSUE' ? 'Class Issue' : notification.itemType}: ${notification.itemTitle}`}
-                    >
-                      {notification.message}
-                    </Link>
-                  ) : (
-                    <p className="text-sm leading-5 text-slate-700">{notification.message}</p>
-                  )}
+                      <Link
+                        to={notification.href}
+                        className="block text-sm leading-5 text-slate-700 hover:text-violet-700"
+                        aria-label={`${t('Open')} ${t(itemTypeLabel)}: ${notification.itemTitle}`}
+                      >
+                        {message}
+                      </Link>
+                    ) : (
+                      <p className="text-sm leading-5 text-slate-700">{message}</p>
+                    )
+                  }
                   {notification.creatorRole && (
-                    <p className="mt-1 text-xs text-slate-500">{notification.creatorRole}</p>
+                    <p className="mt-1 text-xs text-slate-500">{t(notification.creatorRole)}</p>
                   )}
                   <time
                     dateTime={notification.createdAt}
@@ -179,18 +192,19 @@ function NotificationsPopover() {
                     <Button
                       size="xs"
                       variant="ghost"
-                      className="mt-1 -ml-2 min-h-8"
+                      className="mt-1 -ms-2 min-h-8"
                       onClick={() => markAsRead(notification.id)}
                     >
-                      Mark as read
+                      {t('Mark as read')}
                     </Button>
                   )}
                 </div>
                 {!notification.readAt && (
-                  <span aria-label="Unread" className="mt-1.5 size-2 shrink-0 rounded-full bg-indigo-600" />
+                  <span aria-label={t('Unread')} className="mt-1.5 size-2 shrink-0 rounded-full bg-indigo-600" />
                 )}
-              </li>
-            ))}
+                </li>
+              )
+            })}
           </ul>
         )}
       </section>

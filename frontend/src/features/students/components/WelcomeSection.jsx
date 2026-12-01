@@ -1,7 +1,11 @@
 import { Card } from '../../../components/ui'
+import { useTranslation } from '../../../context/PreferencesContext'
+import { getCurrentLocale } from '../../../utils/locale'
 
 function WelcomeSection({ student, isAssociation = false }) {
-  const formattedDate = new Intl.DateTimeFormat('en-GB', {
+  const t = useTranslation()
+  const locale = getCurrentLocale()
+  const formattedDate = new Intl.DateTimeFormat(locale, {
     weekday: 'long',
     day: 'numeric',
     month: 'long',
@@ -21,12 +25,12 @@ function WelcomeSection({ student, isAssociation = false }) {
             {formattedDate}
           </p>
           <h1 className="mt-2 text-[23px] font-bold leading-tight tracking-[-0.025em] text-white sm:text-[28px]">
-            Welcome back, {student.name}
+            {t('Welcome back, {name}', { name: student.name })}
           </h1>
           <p className="mt-2 max-w-xl text-sm leading-6 text-white/85">
             {isAssociation
-              ? 'Here is what is happening across campus and within your Association today.'
-              : 'Here is what is happening in your class and across campus today.'}
+              ? t('Here is what is happening across campus and within your Association today.')
+              : t('Here is what is happening in your class and across campus today.')}
           </p>
         </div>
       </div>

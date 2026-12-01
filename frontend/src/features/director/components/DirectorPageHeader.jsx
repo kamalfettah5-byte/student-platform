@@ -1,9 +1,12 @@
+import { useTranslation } from '../../../context/PreferencesContext'
+
 function DirectorPageHeader({ title, description, action }) {
+  const t = useTranslation()
   return (
     <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
       <div>
         <p className="text-xs font-bold uppercase tracking-[0.14em] text-violet-600">
-          Director workspace
+          {t('Director workspace')}
         </p>
         <h1 className="mt-1 text-2xl font-bold tracking-tight text-slate-950">{title}</h1>
         {description && (

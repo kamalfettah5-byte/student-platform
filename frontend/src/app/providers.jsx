@@ -3,12 +3,15 @@ import { RouterProvider } from 'react-router'
 import router from './router'
 import { AuthProvider } from '../context/AuthContext'
 import { UIProvider } from '../context/UIContext'
+import { PreferencesProvider } from '../context/PreferencesContext'
 
 function AppProviders() {
   return (
     <AuthProvider>
       <UIProvider>
-        <RouterProvider router={router} />
+        <PreferencesProvider>
+          <RouterProvider router={router} />
+        </PreferencesProvider>
       </UIProvider>
     </AuthProvider>
   )

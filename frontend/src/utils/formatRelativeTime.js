@@ -1,4 +1,6 @@
 
+import { getCurrentLocale } from './locale'
+
 export function formatRelativeTime(date) {
   if (!date) return ''
 
@@ -14,7 +16,7 @@ export function formatRelativeTime(date) {
   )
 
   if (differenceInSeconds < 0) {
-    return new Intl.DateTimeFormat('en-GB', {
+    return new Intl.DateTimeFormat(getCurrentLocale(), {
       day: '2-digit',
       month: 'short',
       year: 'numeric',
@@ -22,15 +24,19 @@ export function formatRelativeTime(date) {
   }
 
   if (differenceInSeconds < 60) {
-    return 'Just now'
+    return {
+      'fr-FR': 'À l’instant',
+      ar: 'الآن',
+    }[getCurrentLocale()] || 'Just now'
   }
 
+  const formatter = new Intl.RelativeTimeFormat(getCurrentLocale(), { numeric: 'auto' })
   const differenceInMinutes = Math.floor(
     differenceInSeconds / 60,
   )
 
   if (differenceInMinutes < 60) {
-    return `${differenceInMinutes} minutes ago`
+    return formatter.format(-differenceInMinutes, 'minute')
   }
 
   const differenceInHours = Math.floor(
@@ -38,7 +44,7 @@ export function formatRelativeTime(date) {
   )
 
   if (differenceInHours < 24) {
-    return `${differenceInHours} hours ago`
+    return formatter.format(-differenceInHours, 'hour')
   }
 
   const differenceInDays = Math.floor(
@@ -46,14 +52,14 @@ export function formatRelativeTime(date) {
   )
 
   if (differenceInDays < 7) {
-    return `${differenceInDays} days ago`
+    return formatter.format(-differenceInDays, 'day')
   }
 
   return formatDateFallback(parsedDate)
 }
 
 function formatDateFallback(date) {
-  return new Intl.DateTimeFormat('en-GB', {
+  return new Intl.DateTimeFormat(getCurrentLocale(), {
     day: '2-digit',
     month: 'short',
     year: 'numeric',

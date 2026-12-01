@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { cn } from '../../utils/cn'
+import { useTranslation } from '../../context/PreferencesContext'
 
 const sizes = {
   xs: 'size-7 text-xs',
@@ -53,12 +54,14 @@ function isSafeImageUrl(url) {
 
 function Avatar({
   src,
-  alt = 'User avatar',
+  alt: providedAlt,
   name = '',
   size = 'md',
   status,
   className,
 }) {
+  const t = useTranslation()
+  const alt = providedAlt ?? t('User avatar')
   const [hasError, setHasError] = useState(false)
   const [prevSrc, setPrevSrc] = useState(src)
 
@@ -105,11 +108,11 @@ function Avatar({
       {status && statusColors[status] && (
         <span
           className={cn(
-            'absolute bottom-0 right-0 rounded-full border-white',
+            'absolute bottom-0 end-0 rounded-full border-white',
             statusSizes[size] ?? statusSizes.md,
             statusColors[status],
           )}
-          aria-label={`Status: ${status}`}
+          aria-label={t('Status: {status}', { status: t(status) })}
         />
       )}
     </div>

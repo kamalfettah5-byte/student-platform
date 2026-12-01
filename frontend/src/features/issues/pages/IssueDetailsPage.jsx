@@ -14,6 +14,7 @@ import {
 import { ROUTES } from '../../../constants/routes'
 import { USER_ROLES } from '../../../constants/roles'
 import { useAuth } from '../../../context/AuthContext'
+import { useTranslation } from '../../../context/PreferencesContext'
 import { formatDate } from '../../../utils/formatDate'
 import { formatRelativeTime } from '../../../utils/formatRelativeTime'
 import * as commentsService from '../../comments/comments.service'
@@ -34,15 +35,17 @@ const STATUS_VARIANTS = {
   RESOLVED: 'success',
 }
 
-function getClassGroupLabel(issue) {
+function getClassGroupLabel(issue, t) {
   const name = issue.className || issue.classId
-  const identifier = issue.classId && issue.classId !== name ? ` (${issue.classId})` : ''
-  return `Class/Group: ${name}${identifier}`
+  return issue.classId && issue.classId !== name
+    ? t('Class/Group: {name} ({id})', { name, id: issue.classId })
+    : t('Class/Group: {name}', { name })
 }
 
 function IssueDetailsPage({ directorMode = false }) {
   const { issueId } = useParams()
   const { currentUser } = useAuth()
+  const t = useTranslation()
   const location = useLocation()
   const navigate = useNavigate()
   const [issue, setIssue] = useState(null)
@@ -153,7 +156,7 @@ function IssueDetailsPage({ directorMode = false }) {
     try {
       const updated = await directorService.updateClassIssueStatus(issue.id, nextStatus, currentUser.id)
       setIssue({ ...issue, ...updated })
-      setSuccess(`Issue status updated to ${STATUS_LABELS[updated.status] || updated.status}.`)
+      setSuccess(t('Issue status updated to {status}.', { status: t(STATUS_LABELS[updated.status] || updated.status) }))
     } catch (statusError) {
       setActionError(statusError.message || 'The issue status could not be updated.')
     } finally {
@@ -195,43 +198,43 @@ function IssueDetailsPage({ directorMode = false }) {
         to={backRoute}
         className="inline-flex min-h-10 items-center rounded-lg px-3 text-sm font-semibold text-violet-700 hover:bg-violet-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500"
       >
-        ← All class issues
+        ← {t('All class issues')}
       </Link>
 
-      {loading && <Card role="status" className="text-sm text-slate-500">Loading class issue…</Card>}
+      {loading && <Card role="status" className="text-sm text-slate-500">{t('Loading class issue…')}</Card>}
       {!loading && error && !issue && (
         <Alert
           variant="danger"
-          title="Class issue unavailable"
-          action={<Button size="sm" variant="outline" onClick={retryLoading}>Try again</Button>}
+          title={t('Class issue unavailable')}
+          action={<Button size="sm" variant="outline" onClick={retryLoading}>{t('Try again')}</Button>}
         >
-          {error}
+          {t(error)}
         </Alert>
       )}
 
       {!loading && issue && (
         <>
-          {success && <Alert variant="success" onClose={() => setSuccess('')}>{success}</Alert>}
-          {actionError && <Alert variant="danger">{actionError}</Alert>}
+          {success && <Alert variant="success" onClose={() => setSuccess('')}>{t(success)}</Alert>}
+          {actionError && <Alert variant="danger">{t(actionError)}</Alert>}
 
           <Card className="space-y-6 sm:p-8">
             <header>
               <div className="flex flex-wrap items-center gap-2">
                 <Badge variant={STATUS_VARIANTS[issue.status] || 'default'} dot>
-                  {STATUS_LABELS[issue.status] || issue.status}
+                  {t(STATUS_LABELS[issue.status] || issue.status)}
                 </Badge>
-                <span className="text-xs text-slate-500">{getClassGroupLabel(issue)}</span>
+                <span className="text-xs text-slate-500">{getClassGroupLabel(issue, t)}</span>
               </div>
               <h1 className="mt-3 text-2xl font-bold tracking-tight text-slate-950 sm:text-3xl">{issue.title}</h1>
               <div className="mt-4 flex items-center gap-3">
                 <Link
                   to={ROUTES.USER_PROFILE(issue.submittedById)}
-                  aria-label={`View ${issue.submittedByName}'s profile`}
+                  aria-label={t("View {name}'s profile", { name: issue.submittedByName })}
                 >
                   <Avatar
                     src={issue.submittedByAvatar}
                     name={issue.submittedByName}
-                    alt={`${issue.submittedByName} profile`}
+                    alt={t('{name} profile', { name: issue.submittedByName })}
                     size="sm"
                   />
                 </Link>
@@ -243,12 +246,12 @@ function IssueDetailsPage({ directorMode = false }) {
                 </Link>
               </div>
               <p className="mt-2 text-sm text-slate-500">
-                Submitted <time dateTime={issue.submittedAt}>{formatRelativeTime(issue.submittedAt)}</time>
+                {t('Submitted')} <time dateTime={issue.submittedAt}>{formatRelativeTime(issue.submittedAt)}</time>
               </p>
             </header>
 
             <section aria-labelledby="issue-description-heading">
-              <h2 id="issue-description-heading" className="text-sm font-bold text-slate-900">Issue description</h2>
+              <h2 id="issue-description-heading" className="text-sm font-bold text-slate-900">{t('Issue description')}</h2>
               <p className="mt-2 whitespace-pre-wrap break-words text-sm leading-7 text-slate-600">
                 {issue.description}
               </p>
@@ -257,7 +260,7 @@ function IssueDetailsPage({ directorMode = false }) {
             <dl className="grid gap-4 rounded-xl bg-slate-50 p-4 sm:grid-cols-2">
               {issue.statusUpdatedAt && (
                 <div>
-                  <dt className="text-xs font-semibold uppercase tracking-wide text-slate-400">Last status update</dt>
+                  <dt className="text-xs font-semibold uppercase tracking-wide text-slate-400">{t('Last status update')}</dt>
                   <dd className="mt-1 text-sm font-medium text-slate-700">
                     <time dateTime={issue.statusUpdatedAt}>
                       {formatDate(issue.statusUpdatedAt, { hour: '2-digit', minute: '2-digit' })}
@@ -267,19 +270,19 @@ function IssueDetailsPage({ directorMode = false }) {
               )}
               {issue.viewedAt && (
                 <div>
-                  <dt className="text-xs font-semibold uppercase tracking-wide text-slate-400">First viewed</dt>
+                  <dt className="text-xs font-semibold uppercase tracking-wide text-slate-400">{t('First viewed')}</dt>
                   <dd className="mt-1 text-sm font-medium text-slate-700">
                     <time dateTime={issue.viewedAt}>
                       {formatDate(issue.viewedAt, { hour: '2-digit', minute: '2-digit' })}
                     </time>
                     {issue.viewedById && (
                       <>
-                        {' by '}
+                        {` ${t('by')} `}
                         <Link
                           to={ROUTES.USER_PROFILE(issue.viewedById)}
                           className="text-violet-700 hover:text-violet-900"
                         >
-                          Director
+                          {t('Director')}
                         </Link>
                       </>
                     )}
@@ -295,10 +298,10 @@ function IssueDetailsPage({ directorMode = false }) {
               >
                 <div>
                   <h2 id="issue-management-heading" className="text-sm font-bold text-slate-900">
-                    Manage issue
+                    {t('Manage issue')}
                   </h2>
                   <p className="mt-1 text-xs text-slate-500">
-                    Opening a pending issue marks it as Viewed automatically. Update progress to In progress or Resolved as needed.
+                    {t('Opening a pending issue marks it as Viewed automatically. Update progress to In progress or Resolved as needed.')}
                   </p>
                 </div>
                 <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
@@ -309,7 +312,7 @@ function IssueDetailsPage({ directorMode = false }) {
                       disabled={savingStatus || deletingIssue || issue.status === issuesService.ISSUE_STATUS.IN_PROGRESS}
                       onClick={() => updateIssueStatus(issuesService.ISSUE_STATUS.IN_PROGRESS)}
                     >
-                      Mark as In progress
+                      {t('Mark as In progress')}
                     </Button>
                     <Button
                       size="sm"
@@ -317,7 +320,7 @@ function IssueDetailsPage({ directorMode = false }) {
                       disabled={savingStatus || deletingIssue || issue.status === issuesService.ISSUE_STATUS.RESOLVED}
                       onClick={() => updateIssueStatus(issuesService.ISSUE_STATUS.RESOLVED)}
                     >
-                      Mark as Resolved
+                      {t('Mark as Resolved')}
                     </Button>
                   </div>
                   <Button
@@ -325,7 +328,7 @@ function IssueDetailsPage({ directorMode = false }) {
                     onClick={() => setConfirmIssueDelete(true)}
                     disabled={savingStatus || deletingIssue}
                   >
-                    Delete issue
+                    {t('Delete issue')}
                   </Button>
                 </div>
               </section>
@@ -335,19 +338,19 @@ function IssueDetailsPage({ directorMode = false }) {
           <Card padding="lg" className="space-y-5">
             <div>
               <h2 className="text-lg font-bold text-slate-950">
-                Comments <span className="text-slate-400">({comments.length})</span>
+                {t('Comments')} <span className="text-slate-400">({comments.length})</span>
               </h2>
               <p className="mt-1 text-sm text-slate-500">
                 {canComment
-                  ? 'Share a helpful update about this issue.'
-                  : 'Updates shared about this issue.'}
+                  ? t('Share a helpful update about this issue.')
+                  : t('Updates shared about this issue.')}
               </p>
             </div>
 
             {comments.length === 0 ? (
               <EmptyState
-                title="No comments yet"
-                description={canComment ? 'Be the first to add an update.' : 'There are no updates to view yet.'}
+                title={t('No comments yet')}
+                description={canComment ? t('Be the first to add an update.') : t('There are no updates to view yet.')}
               />
             ) : (
               <ul className="divide-y divide-slate-100">
@@ -355,12 +358,12 @@ function IssueDetailsPage({ directorMode = false }) {
                   <li key={comment.id} className="flex items-start gap-3 py-4 first:pt-0 last:pb-0">
                     <Link
                       to={ROUTES.USER_PROFILE(comment.authorId)}
-                      aria-label={`View ${comment.authorName}'s profile`}
+                      aria-label={t("View {name}'s profile", { name: comment.authorName })}
                     >
                       <Avatar
                         src={comment.authorAvatar}
                         name={comment.authorName}
-                        alt={`${comment.authorName} profile`}
+                        alt={t('{name} profile', { name: comment.authorName })}
                         size="sm"
                       />
                     </Link>
@@ -382,9 +385,9 @@ function IssueDetailsPage({ directorMode = false }) {
                           <button
                             type="button"
                             onClick={() => setCommentToDelete(comment)}
-                            className="ml-auto rounded-md px-2 py-1 text-xs font-medium text-red-600 hover:bg-red-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500"
+                            className="ms-auto rounded-md px-2 py-1 text-xs font-medium text-red-600 hover:bg-red-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500"
                           >
-                            Delete
+                            {t('Delete')}
                           </button>
                         )}
                       </div>
@@ -399,19 +402,19 @@ function IssueDetailsPage({ directorMode = false }) {
 
             {canComment && (
               <form onSubmit={handleSubmitComment} className="space-y-3 border-t border-slate-100 pt-5">
-                <FormField label="Add a comment" id="issue-comment" required>
+                <FormField label={t('Add a comment')} id="issue-comment" required>
                   <Textarea
                     id="issue-comment"
                     value={content}
                     onChange={(event) => setContent(event.target.value)}
                     rows={3}
                     maxLength={2000}
-                    placeholder="Share an update"
+                    placeholder={t('Share an update')}
                     required
                   />
                 </FormField>
                 <div className="flex justify-end">
-                  <Button type="submit" isLoading={submittingComment}>Post comment</Button>
+                  <Button type="submit" isLoading={submittingComment}>{t('Post comment')}</Button>
                 </div>
               </form>
             )}
@@ -423,20 +426,20 @@ function IssueDetailsPage({ directorMode = false }) {
         isOpen={Boolean(commentToDelete)}
         onClose={() => setCommentToDelete(null)}
         onConfirm={handleDeleteComment}
-        title="Delete this comment?"
-        message="This comment will be permanently removed."
-        confirmText="Delete comment"
+        title={t('Delete this comment?')}
+        message={t('This comment will be permanently removed.')}
+        confirmText={t('Delete comment')}
         isLoading={deletingComment}
       />
       <ConfirmDialog
         isOpen={confirmIssueDelete}
         onClose={() => setConfirmIssueDelete(false)}
         onConfirm={handleDeleteIssue}
-        title="Delete this class issue?"
+        title={t('Delete this class issue?')}
         message={issue
-          ? `Delete “${issue.title}”? Associated comments will be removed and platform users will be notified.`
+          ? t('Delete “{title}”? Associated comments will be removed and platform users will be notified.', { title: issue.title })
           : ''}
-        confirmText="Delete issue"
+        confirmText={t('Delete issue')}
         isLoading={deletingIssue}
       />
     </div>

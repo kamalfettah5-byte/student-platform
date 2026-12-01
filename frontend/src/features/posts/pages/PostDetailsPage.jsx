@@ -8,10 +8,12 @@ import { formatRelativeTime } from '../../../utils/formatRelativeTime'
 import * as commentsService from '../../comments/comments.service'
 import PostCard from '../components/PostCard'
 import * as postsService from '../posts.service'
+import { useTranslation } from '../../../context/PreferencesContext'
 
 function PostDetailsPage() {
   const { postId } = useParams()
   const { currentUser } = useAuth()
+  const t = useTranslation()
   const location = useLocation()
   const navigate = useNavigate()
   const [post, setPost] = useState(null)
@@ -87,29 +89,29 @@ function PostDetailsPage() {
   return (
     <div className="mx-auto max-w-3xl space-y-5">
       <div>
-        <Link to={ROUTES.FEED} className="text-sm font-semibold text-violet-700 hover:text-violet-900">← Back to feed</Link>
+        <Link to={ROUTES.FEED} className="text-sm font-semibold text-violet-700 hover:text-violet-900">← {t('Back to feed')}</Link>
       </div>
-      {loading && <Card role="status" className="text-sm text-slate-500">Loading post…</Card>}
-      {!loading && error && !post && <Alert variant="danger" title="Post unavailable">{error}</Alert>}
+      {loading && <Card role="status" className="text-sm text-slate-500">{t('Loading post…')}</Card>}
+      {!loading && error && !post && <Alert variant="danger" title={t('Post unavailable')}>{t(error)}</Alert>}
       {!loading && post && (
         <>
-          {success && <Alert variant="success" onClose={() => setSuccess('')}>{success}</Alert>}
-          {error && <Alert variant="danger">{error}</Alert>}
+          {success && <Alert variant="success" onClose={() => setSuccess('')}>{t(success)}</Alert>}
+          {error && <Alert variant="danger">{t(error)}</Alert>}
           <PostCard post={post} onDeleted={handlePostDeleted} showCommentsPreview={false} />
 
           <Card padding="lg" className="space-y-5">
             <div>
-              <h2 className="text-lg font-bold text-slate-950">Comments <span className="text-slate-400">({comments.length})</span></h2>
-              <p className="mt-1 text-sm text-slate-500">Join the conversation on this post.</p>
+              <h2 className="text-lg font-bold text-slate-950">{t('Comments')} <span className="text-slate-400">({comments.length})</span></h2>
+              <p className="mt-1 text-sm text-slate-500">{t('Join the conversation on this post.')}</p>
             </div>
             {comments.length === 0 ? (
-              <EmptyState title="No comments yet" description="Be the first to share a thoughtful response." />
+              <EmptyState title={t('No comments yet')} description={t('Be the first to share a thoughtful response.')} />
             ) : (
               <ul className="divide-y divide-slate-100">
                 {comments.map((comment) => (
                   <li key={comment.id} className="flex items-start gap-3 py-4 first:pt-0 last:pb-0">
-                    <Link to={ROUTES.USER_PROFILE(comment.authorId)} aria-label={`View ${comment.authorName}'s profile`}>
-                      <Avatar src={comment.authorAvatar} name={comment.authorName} alt={`${comment.authorName} profile`} size="sm" />
+                    <Link to={ROUTES.USER_PROFILE(comment.authorId)} aria-label={t("View {name}'s profile", { name: comment.authorName })}>
+                      <Avatar src={comment.authorAvatar} name={comment.authorName} alt={t('{name} profile', { name: comment.authorName })} size="sm" />
                     </Link>
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
@@ -121,9 +123,9 @@ function PostDetailsPage() {
                           <button
                             type="button"
                             onClick={() => setCommentToDelete(comment)}
-                            className="ml-auto rounded-md px-2 py-1 text-xs font-medium text-red-600 hover:bg-red-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500"
+                            className="ms-auto rounded-md px-2 py-1 text-xs font-medium text-red-600 hover:bg-red-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500"
                           >
-                            Delete
+                            {t('Delete')}
                           </button>
                         )}
                       </div>
@@ -135,19 +137,19 @@ function PostDetailsPage() {
             )}
 
             <form onSubmit={handleCommentSubmit} className="space-y-3 border-t border-slate-100 pt-5">
-              <FormField label="Add a comment" id="comment-content" required>
+              <FormField label={t('Add a comment')} id="comment-content" required>
                 <Textarea
                   id="comment-content"
                   value={content}
                   onChange={(event) => setContent(event.target.value)}
                   rows={3}
                   maxLength={2000}
-                  placeholder="Share your thoughts…"
+                  placeholder={t('Share your thoughts…')}
                   aria-required="true"
                 />
               </FormField>
               <div className="flex justify-end">
-                <Button type="submit" isLoading={submitting}>Post comment</Button>
+                <Button type="submit" isLoading={submitting}>{t('Post comment')}</Button>
               </div>
             </form>
           </Card>
@@ -158,9 +160,9 @@ function PostDetailsPage() {
         isOpen={Boolean(commentToDelete)}
         onClose={() => setCommentToDelete(null)}
         onConfirm={handleDeleteComment}
-        title="Delete this comment?"
-        message="This comment will be permanently removed."
-        confirmText="Delete comment"
+        title={t('Delete this comment?')}
+        message={t('This comment will be permanently removed.')}
+        confirmText={t('Delete comment')}
       />
     </div>
   )

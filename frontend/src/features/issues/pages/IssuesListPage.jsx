@@ -5,6 +5,7 @@ import { isRepresentative } from '../../../constants/navigation'
 import { ROUTES } from '../../../constants/routes'
 import { formatRelativeTime } from '../../../utils/formatRelativeTime'
 import { useAuth } from '../../../context/AuthContext'
+import { useTranslation } from '../../../context/PreferencesContext'
 import * as directorService from '../../director/director.service'
 import * as issuesService from '../issues.service'
 
@@ -22,14 +23,16 @@ const STATUS_VARIANTS = {
   RESOLVED: 'success',
 }
 
-function getClassGroupLabel(issue) {
+function getClassGroupLabel(issue, t) {
   const name = issue.className || issue.classId
-  const identifier = issue.classId && issue.classId !== name ? ` (${issue.classId})` : ''
-  return `Class/Group: ${name}${identifier}`
+  return issue.classId && issue.classId !== name
+    ? t('Class/Group: {name} ({id})', { name, id: issue.classId })
+    : t('Class/Group: {name}', { name })
 }
 
 function IssuesListPage({ directorMode = false }) {
   const { currentUser } = useAuth()
+  const t = useTranslation()
   const location = useLocation()
   const [issues, setIssues] = useState([])
   const [loading, setLoading] = useState(true)
@@ -78,15 +81,15 @@ function IssuesListPage({ directorMode = false }) {
       <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <p className="text-xs font-bold uppercase tracking-[0.14em] text-violet-600">
-            {directorMode ? 'Platform management' : 'Campus reports'}
+            {t(directorMode ? 'Platform management' : 'Campus reports')}
           </p>
           <h1 className="mt-1 text-2xl font-bold tracking-tight text-slate-950">
-            {directorMode ? 'Class Issues Management' : 'Class Issues'}
+            {t(directorMode ? 'Class Issues Management' : 'Class Issues')}
           </h1>
           <p className="mt-1 max-w-2xl text-sm leading-6 text-slate-500">
             {directorMode
-              ? 'Review reports from every class and keep students informed.'
-              : 'Browse reports from every class and group and follow their progress.'}
+              ? t('Review reports from every class and keep students informed.')
+              : t('Browse reports from every class and group and follow their progress.')}
           </p>
         </div>
         {canCreateIssue && (
@@ -94,7 +97,7 @@ function IssuesListPage({ directorMode = false }) {
             to={ROUTES.REPRESENTATIVE.CREATE_ISSUE}
             className="inline-flex min-h-10 items-center justify-center rounded-lg bg-violet-600 px-4 text-sm font-semibold text-white hover:bg-violet-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 focus-visible:ring-offset-2"
           >
-            Create class issue
+            {t('Create class issue')}
           </Link>
         )}
       </header>
@@ -103,26 +106,26 @@ function IssuesListPage({ directorMode = false }) {
       {error && (
         <Alert
           variant="danger"
-          title="Class issues unavailable"
-          action={<Button size="sm" variant="outline" onClick={retryLoading}>Try again</Button>}
+          title={t('Class issues unavailable')}
+          action={<Button size="sm" variant="outline" onClick={retryLoading}>{t('Try again')}</Button>}
         >
           {error}
         </Alert>
       )}
 
       {loading ? (
-        <Card role="status" className="text-sm text-slate-500">Loading class issues…</Card>
+        <Card role="status" className="text-sm text-slate-500">{t('Loading class issues…')}</Card>
       ) : !error && issues.length === 0 ? (
         <Card>
           <EmptyState
-            title="No class issues yet"
+            title={t('No class issues yet')}
             description={directorMode
-              ? 'New reports from students will appear here.'
-              : 'Reports submitted across classes and groups will appear here.'}
+              ? t('New reports from students will appear here.')
+              : t('Reports submitted across classes and groups will appear here.')}
           />
         </Card>
       ) : !error && (
-        <ul className="grid gap-4 md:grid-cols-2" aria-label="Class issues">
+        <ul className="grid gap-4 md:grid-cols-2" aria-label={t('Class Issues')}>
           {issues.map((issue) => (
             <li key={issue.id} className="min-w-0">
               <article>
@@ -130,7 +133,7 @@ function IssuesListPage({ directorMode = false }) {
                   <div className="flex h-full flex-col gap-4">
                     <div className="flex items-start justify-between gap-3">
                       <Badge variant={STATUS_VARIANTS[issue.status] || 'default'} dot>
-                        {STATUS_LABELS[issue.status] || issue.status}
+                        {t(STATUS_LABELS[issue.status] || issue.status)}
                       </Badge>
                       <time
                         dateTime={issue.submittedAt}
@@ -158,12 +161,12 @@ function IssuesListPage({ directorMode = false }) {
                       <div className="flex min-w-0 items-center gap-2">
                         <Link
                           to={ROUTES.USER_PROFILE(issue.submittedById)}
-                          aria-label={`View ${issue.submittedByName}'s profile`}
+                          aria-label={t("View {name}'s profile", { name: issue.submittedByName })}
                         >
                           <Avatar
                             src={issue.submittedByAvatar}
                             name={issue.submittedByName}
-                            alt={`${issue.submittedByName} profile`}
+                            alt={t('{name} profile', { name: issue.submittedByName })}
                             size="sm"
                           />
                         </Link>
@@ -175,7 +178,7 @@ function IssuesListPage({ directorMode = false }) {
                             {issue.submittedByName}
                           </Link>
                           <span className="text-xs font-medium text-slate-500">
-                            {getClassGroupLabel(issue)}
+                            {getClassGroupLabel(issue, t)}
                           </span>
                         </div>
                       </div>
@@ -183,10 +186,10 @@ function IssuesListPage({ directorMode = false }) {
                         to={directorMode
                           ? ROUTES.DIRECTOR.ISSUE_DETAILS(issue.id)
                           : ROUTES.ISSUE_DETAILS(issue.id)}
-                        aria-label={`View issue: ${issue.title}`}
-                        className="ml-auto inline-flex min-h-9 items-center rounded-lg px-3 text-sm font-semibold text-violet-700 hover:bg-violet-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500"
+                        aria-label={t('View issue: {title}', { title: issue.title })}
+                        className="ms-auto inline-flex min-h-9 items-center rounded-lg px-3 text-sm font-semibold text-violet-700 hover:bg-violet-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500"
                       >
-                        View details
+                        {t('View details')}
                       </Link>
                     </div>
                   </div>
@@ -198,8 +201,8 @@ function IssuesListPage({ directorMode = false }) {
       )}
 
       {!loading && !error && issues.length > 0 && (
-        <p className="text-right text-sm text-slate-500">
-          {issues.length} {issues.length === 1 ? 'issue' : 'issues'}
+        <p className="text-end text-sm text-slate-500">
+          {issues.length} {t(issues.length === 1 ? 'issue' : 'issues')}
         </p>
       )}
 

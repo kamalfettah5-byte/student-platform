@@ -1,4 +1,5 @@
 import { cn } from '../../utils/cn'
+import { useTranslation } from '../../context/PreferencesContext'
 
 const variants = {
   primary: 'bg-violet-600',
@@ -26,6 +27,7 @@ function Progress({
   className,
   ...props
 }) {
+  const t = useTranslation()
   const safeMax = typeof max === 'number' && max > 0 ? max : 100
   const safeValue = typeof value === 'number' && !Number.isNaN(value) ? Math.max(0, value) : 0
   const percentage = Math.min(100, Math.round((safeValue / safeMax) * 100))
@@ -46,7 +48,7 @@ function Progress({
         aria-valuenow={indeterminate ? undefined : percentage}
         aria-valuemin={0}
         aria-valuemax={100}
-        aria-label={label || 'Progress'}
+        aria-label={label || t('Progress')}
         className={cn(
           'w-full overflow-hidden rounded-full bg-slate-100',
           sizes[size] ?? sizes.md,

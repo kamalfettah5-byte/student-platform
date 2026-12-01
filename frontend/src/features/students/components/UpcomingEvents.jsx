@@ -7,6 +7,7 @@ import { USER_ROLES } from '../../../constants/roles'
 import * as usersService from '../../users/users.service'
 import EventRegistrationDialog from '../../events/components/EventRegistrationDialog'
 import { formatDate } from '../../../utils/formatDate'
+import { useTranslation } from '../../../context/PreferencesContext'
 
 const dashboardLoadedAt = Date.now()
 
@@ -17,6 +18,7 @@ function UpcomingEvents({
   layout = 'stacked',
 }) {
   const { currentUser } = useAuth()
+  const t = useTranslation()
   const [selectedEvent, setSelectedEvent] = useState(null)
   const [users, setUsers] = useState([])
   const [usersError, setUsersError] = useState('')
@@ -47,7 +49,7 @@ function UpcomingEvents({
         className="rounded-2xl border-slate-200/75 p-5 shadow-[0_6px_18px_rgba(15,23,42,0.025)]"
       >
         <Card.Header className="pb-4">
-          <Card.Title id="upcoming-events-heading" className="text-base">Upcoming events</Card.Title>
+          <Card.Title id="upcoming-events-heading" className="text-base">{t('Upcoming events')}</Card.Title>
         </Card.Header>
 
         <div className={eventListClassName}>
@@ -68,7 +70,7 @@ function UpcomingEvents({
             return (
               <article
                 key={event.id}
-                className="flex min-w-0 flex-col rounded-xl border border-slate-300 bg-slate-50/70 p-4 "
+                className="nexus-surface-subtle flex min-w-0 flex-col rounded-xl border border-slate-300 p-4"
               >
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
@@ -77,20 +79,20 @@ function UpcomingEvents({
                   </div>
                   {isRegistered && (
                     <Badge variant="success" size="xs" className="shrink-0">
-                      Registered
+                      {t('Registered')}
                     </Badge>
                   )}
                 </div>
 
                 <dl className="mt-4 grid min-w-0 grid-cols-1 gap-3 text-xs text-slate-600 sm:grid-cols-2 lg:grid-cols-1">
                   <div className="min-w-0">
-                    <dt className="text-slate-400">Date &amp; time</dt>
+                    <dt className="text-slate-400">{t('Date & time')}</dt>
                     <dd className="mt-1 break-words font-semibold text-slate-700">
                       {formatDate(event.date, { weekday: 'short', hour: '2-digit', minute: '2-digit' })}
                     </dd>
                   </div>
                   <div className="min-w-0">
-                    <dt className="text-slate-400">Location</dt>
+                    <dt className="text-slate-400">{t('Location')}</dt>
                     <dd className="mt-1 break-words font-semibold text-slate-700">{event.location}</dd>
                   </div>
                 </dl>
@@ -104,20 +106,20 @@ function UpcomingEvents({
                   <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2">
                     <div
                       role="group"
-                        aria-label={`${event.participantCount ?? 0} event participant${event.participantCount === 1 ? '' : 's'}`}
+                        aria-label={`${event.participantCount ?? 0} ${t(event.participantCount === 1 ? 'participant' : 'participants')}`}
                       className="flex shrink-0 items-center -space-x-2"
                     >
                       {participants.slice(0, 4).map((participant) => (
                         <Link
                           key={participant.id}
                           to={ROUTES.USER_PROFILE(participant.id)}
-                          aria-label={`View ${participant.name}'s profile`}
+                          aria-label={t("View {name}'s profile", { name: participant.name })}
                           className="rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
                         >
                           <Avatar
                             src={participant.avatarUrl}
                             name={participant.name}
-                            alt={`${participant.name}, event participant`}
+                            alt={t('{name}, event participant', { name: participant.name })}
                             size="sm"
                             className="ring-2 ring-white"
                           />
@@ -125,7 +127,7 @@ function UpcomingEvents({
                       ))}
                     </div>
                     <p className="min-w-0 text-xs font-semibold text-slate-600">
-                      {event.participantCount ?? 0} {event.participantCount === 1 ? 'participant' : 'participants'}
+                      {event.participantCount ?? 0} {t(event.participantCount === 1 ? 'participant' : 'participants')}
                     </p>
                   </div>
 
@@ -134,10 +136,10 @@ function UpcomingEvents({
                       to={ROUTES.EVENT_DETAILS(event.id)}
                       className="inline-flex min-h-9 items-center rounded-lg px-2 text-xs font-semibold text-indigo-700 hover:bg-indigo-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
                     >
-                      Event details
+                      {t('Event details')}
                     </Link>
                     {isRegistered ? (
-                      <p className="text-xs font-medium text-emerald-700" role="status">You’re registered</p>
+                      <p className="text-xs font-medium text-emerald-700" role="status">{t('You’re registered')}</p>
                     ) : currentUser?.role === USER_ROLES.STUDENT && currentUser.isActive !== false &&
                       event.status !== 'CANCELLED' && new Date(event.date).getTime() > dashboardLoadedAt ? (
                       <Button
@@ -146,7 +148,7 @@ function UpcomingEvents({
                         className="h-9"
                         onClick={() => setSelectedEvent(event)}
                       >
-                        Participate
+                        {t('Participate')}
                       </Button>
                     ) : null}
                   </div>

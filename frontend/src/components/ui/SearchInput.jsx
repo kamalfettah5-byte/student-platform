@@ -1,16 +1,17 @@
 import { useState, useRef } from 'react'
 import { cn } from '../../utils/cn'
+import { useTranslation } from '../../context/PreferencesContext'
 
 const sizes = {
-  sm: 'h-9 pl-9 pr-8 text-xs',
-  md: 'h-11 pl-10 pr-9 text-sm',
-  lg: 'h-12 pl-11 pr-10 text-base',
+  sm: 'h-9 ps-9 pe-8 text-xs',
+  md: 'h-11 ps-10 pe-9 text-sm',
+  lg: 'h-12 ps-11 pe-10 text-base',
 }
 
 const iconSizes = {
-  sm: 'size-4 left-2.5',
-  md: 'size-4.5 left-3',
-  lg: 'size-5 left-3.5',
+  sm: 'size-4 start-2.5',
+  md: 'size-4.5 start-3',
+  lg: 'size-5 start-3.5',
 }
 
 function SearchInput({
@@ -25,6 +26,7 @@ function SearchInput({
   wrapperClassName,
   ...props
 }) {
+  const t = useTranslation()
   const [internalValue, setInternalValue] = useState(defaultValue)
   const inputRef = useRef(null)
 
@@ -114,8 +116,8 @@ function SearchInput({
         <button
           type="button"
           onClick={handleClear}
-          aria-label="Clear search"
-          className="absolute right-2.5 rounded-full p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 transition-colors"
+          aria-label={t('Clear search')}
+          className="absolute end-2.5 rounded-full p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 transition-colors"
         >
           <svg
             xmlns="http://www.w3.org/2000/svg"

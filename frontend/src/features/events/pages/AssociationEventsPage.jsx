@@ -12,11 +12,13 @@ import {
 import { ROUTES } from '../../../constants/routes'
 import { USER_ROLES } from '../../../constants/roles'
 import { useAuth } from '../../../context/AuthContext'
+import { useTranslation } from '../../../context/PreferencesContext'
 import * as eventsService from '../events.service'
 import EventCard from '../components/EventCard'
 
 function AssociationEventsPage() {
   const { currentUser } = useAuth()
+  const t = useTranslation()
   const associationId = currentUser?.associationId || currentUser?.id
   const [events, setEvents] = useState([])
   const [loading, setLoading] = useState(true)
@@ -82,45 +84,45 @@ function AssociationEventsPage() {
     <div className="mx-auto max-w-7xl space-y-6">
       <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <p className="text-xs font-bold uppercase tracking-[0.14em] text-indigo-600">Association workspace</p>
-          <h1 className="mt-1 text-2xl font-bold tracking-tight text-slate-950">Manage Events</h1>
+          <p className="text-xs font-bold uppercase tracking-[0.14em] text-indigo-600">{t('Association workspace')}</p>
+          <h1 className="mt-1 text-2xl font-bold tracking-tight text-slate-950">{t('Manage Events')}</h1>
           <p className="mt-1 max-w-2xl text-sm leading-6 text-slate-500">
-            Create and manage your events, and see who has registered.
+            {t('Create and manage your events, and see who has registered.')}
           </p>
         </div>
         <Link
           to={ROUTES.ASSOCIATION.CREATE_EVENT}
           className="inline-flex min-h-10 items-center justify-center rounded-lg bg-indigo-600 px-4 text-sm font-semibold text-white hover:bg-indigo-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2"
         >
-          Create event
+          {t('Create event')}
         </Link>
       </header>
 
       {error && (
         <Alert
           variant="danger"
-          title="Event management update"
+          title={t('Event management update')}
           action={<Button size="sm" variant="outline" onClick={() => {
             setLoading(true)
             setReload((count) => count + 1)
-          }}>Reload events</Button>}
+          }}>{t('Reload events')}</Button>}
         >
-          {error}
+          {t(error)}
         </Alert>
       )}
       {loading ? (
-        <Card role="status" className="text-sm text-slate-500">Loading your events…</Card>
+        <Card role="status" className="text-sm text-slate-500">{t('Loading your events…')}</Card>
       ) : !error && events.length === 0 ? (
         <Card>
           <EmptyState
-            title="No events published yet"
-            description="Create your first event to share it with the campus community."
+            title={t('No events published yet')}
+            description={t('Create your first event to share it with the campus community.')}
             action={(
               <Link
                 to={ROUTES.ASSOCIATION.CREATE_EVENT}
                 className="inline-flex h-10 items-center rounded-lg bg-indigo-600 px-4 text-sm font-semibold text-white hover:bg-indigo-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
               >
-                Create event
+                {t('Create event')}
               </Link>
             )}
           />
@@ -143,38 +145,38 @@ function AssociationEventsPage() {
         isOpen={Boolean(eventToDelete)}
         onClose={() => setEventToDelete(null)}
         onConfirm={deleteEvent}
-        title="Delete this event?"
+        title={t('Delete this event?')}
         message={eventToDelete
-          ? `Delete “${eventToDelete.title}”? This permanently removes the event and its registrations, and sends a notice to all platform users.`
+          ? t('Delete “{title}”? This permanently removes the event and its registrations and sends a notice to all users.', { title: eventToDelete.title })
           : ''}
-        confirmText="Delete event"
+        confirmText={t('Delete event')}
         isLoading={deleting}
       />
 
       <Modal
         isOpen={Boolean(participantsEvent)}
         onClose={() => setParticipantsEvent(null)}
-        title={`Participants${participantsEvent ? ` — ${participantsEvent.title}` : ''}`}
-        description="People registered for your event."
+        title={participantsEvent ? t('Participants — {title}', { title: participantsEvent.title }) : t('Participants')}
+        description={t('People registered for your event.')}
         className="max-h-[calc(100dvh-2rem)] overflow-y-auto"
       >
         {participantsLoading ? (
-          <p role="status" className="text-sm text-slate-500">Loading participants…</p>
+          <p role="status" className="text-sm text-slate-500">{t('Loading participants…')}</p>
         ) : participantsError ? (
           <Alert variant="danger">{participantsError}</Alert>
         ) : participants.length === 0 ? (
-          <EmptyState title="No participants yet" description="Registrations will appear here." />
+          <EmptyState title={t('No participants yet')} description={t('Registrations will appear here.')} />
         ) : (
           <ul className="space-y-3">
             {participants.map((registration) => {
               const participant = registration.participant
-              const participantName = participant?.name || 'Student'
+              const participantName = participant?.name || t('Student')
               const phone = typeof registration.phone === 'string' && registration.phone.trim()
                 ? registration.phone
-                : 'Not provided'
+                : t('Not provided')
               const message = typeof registration.message === 'string' && registration.message.trim()
                 ? registration.message
-                : 'No message provided'
+                : t('No message provided')
 
               return (
                 <li
@@ -185,14 +187,14 @@ function AssociationEventsPage() {
                     {participant?.id ? (
                       <Link
                         to={ROUTES.USER_PROFILE(participant.id)}
-                        aria-label={`View ${participantName}'s profile`}
+                        aria-label={t("View {name}'s profile", { name: participantName })}
                         onClick={() => setParticipantsEvent(null)}
                         className="shrink-0"
                       >
                         <Avatar
                           src={participant.avatarUrl}
                           name={participantName}
-                          alt={`${participantName} profile`}
+                          alt={t('{name}, event participant', { name: participantName })}
                           size="md"
                         />
                       </Link>
@@ -226,13 +228,13 @@ function AssociationEventsPage() {
                   <dl className="mt-4 grid gap-3 border-t border-slate-100 pt-4 sm:grid-cols-2">
                     <div className="min-w-0">
                       <dt className="text-xs font-semibold uppercase tracking-wide text-slate-500">
-                        Registration phone
+                        {t('Registration phone')}
                       </dt>
                       <dd className="mt-1 break-words text-sm text-slate-800">{phone}</dd>
                     </div>
                     <div className="min-w-0 sm:col-span-2">
                       <dt className="text-xs font-semibold uppercase tracking-wide text-slate-500">
-                        Registration message
+                        {t('Registration message')}
                       </dt>
                       <dd className="mt-1 whitespace-pre-wrap break-words text-sm text-slate-800">
                         {message}
