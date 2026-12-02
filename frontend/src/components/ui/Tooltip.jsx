@@ -1,12 +1,7 @@
 import { useState, useRef, useId, useEffect } from 'react'
+import { createPortal } from 'react-dom'
 import { cn } from '../../utils/cn'
-
-const positions = {
-  top: 'bottom-full left-1/2 -translate-x-1/2 mb-2',
-  bottom: 'top-full left-1/2 -translate-x-1/2 mt-2',
-  left: 'right-full top-1/2 -translate-y-1/2 mr-2',
-  right: 'left-full top-1/2 -translate-y-1/2 ml-2',
-}
+import { useFloatingPosition } from './useFloatingPosition'
 
 function Tooltip({
   content,
@@ -18,6 +13,15 @@ function Tooltip({
   const [isVisible, setIsVisible] = useState(false)
   const timeoutRef = useRef(null)
   const tooltipId = useId()
+  const triggerRef = useRef(null)
+  const tooltipRef = useRef(null)
+  const positionStyle = useFloatingPosition({
+    open: isVisible,
+    anchorRef: triggerRef,
+    panelRef: tooltipRef,
+    side: position,
+    align: 'center',
+  })
 
   const showTooltip = () => {
     timeoutRef.current = setTimeout(() => {
@@ -51,8 +55,10 @@ function Tooltip({
   if (!content) return children
 
   return (
+    <>
     <div
-      className="relative inline-flex"
+      ref={triggerRef}
+      className="inline-flex"
       onMouseEnter={showTooltip}
       onMouseLeave={hideTooltip}
       onFocus={showTooltip}
@@ -65,20 +71,28 @@ function Tooltip({
         {children}
       </div>
 
-      {isVisible && (
+      {isVisible && typeof document !== 'undefined' && createPortal(
         <div
+          ref={tooltipRef}
           id={tooltipId}
           role="tooltip"
+          style={{
+            position: 'fixed',
+            left: positionStyle?.left ?? 8,
+            top: positionStyle?.top ?? 8,
+            maxHeight: positionStyle?.maxHeight,
+          }}
           className={cn(
-            'pointer-events-none absolute z-50 whitespace-nowrap rounded-lg bg-slate-900 px-2.5 py-1 text-xs font-medium text-white shadow-md animate-in fade-in zoom-in-95 duration-150',
-            positions[position] ?? positions.top,
+            'pointer-events-none z-50 max-w-[calc(100vw-1rem)] whitespace-normal rounded-lg bg-slate-900 px-2.5 py-1 text-xs font-medium text-white shadow-md animate-in fade-in zoom-in-95 duration-150',
             className,
           )}
         >
           {content}
-        </div>
+        </div>,
+        document.body,
       )}
     </div>
+    </>
   )
 }
 

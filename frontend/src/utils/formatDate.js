@@ -1,4 +1,6 @@
 
+import { getCurrentLocale } from './locale'
+
 export function formatDate(date, options = {}) {
   if (!date) return ''
 
@@ -14,11 +16,8 @@ export function formatDate(date, options = {}) {
     year: 'numeric',
   }
 
-  return new Intl.DateTimeFormat(
-    'en-GB',
-    {
-      ...defaultOptions,
-      ...options,
-    },
-  ).format(parsedDate)
+  return new Intl.DateTimeFormat(getCurrentLocale(), {
+    ...defaultOptions,
+    ...options,
+  }).format(parsedDate)
 }

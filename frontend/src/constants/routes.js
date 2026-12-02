@@ -19,6 +19,7 @@ export const ROUTES = {
 
   PROFILE: '/profile',
   USER_PROFILE: (userId) => `/users/${userId}`,
+  SETTINGS: '/settings',
 
   STUDENT: {
     MY_ACTIVITY: '/my-activity',

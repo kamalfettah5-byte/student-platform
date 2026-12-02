@@ -1,7 +1,10 @@
 import { Link } from 'react-router'
 import NavigationIcon from './NavigationIcon'
+import { useTranslation } from '../../context/PreferencesContext'
 
 function MobileFloatingActions({ actions = [] }) {
+  const t = useTranslation()
+
   if (actions.length === 0) {
     return null
   }
@@ -9,15 +12,15 @@ function MobileFloatingActions({ actions = [] }) {
   return (
     <div
       role="group"
-      aria-label="Quick actions"
-      className="pointer-events-none fixed bottom-[calc(5rem+1px+env(safe-area-inset-bottom,0px))] right-4 z-40 flex flex-col items-end gap-3 lg:hidden"
+      aria-label={t('Quick actions')}
+      className="pointer-events-none fixed bottom-[calc(5rem+1px+env(safe-area-inset-bottom,0px))] end-4 z-40 flex flex-col items-end gap-3 lg:hidden"
     >
       {actions.map((action) => (
         <Link
           key={action.label}
           to={action.path}
-          aria-label={action.label}
-          title={action.label}
+          aria-label={t(action.label)}
+          title={t(action.label)}
           className={[
             'group relative flex shrink-0 items-center justify-center rounded-full',
             'transition duration-200 ease-out hover:-translate-y-0.5 active:scale-95',
@@ -32,8 +35,8 @@ function MobileFloatingActions({ actions = [] }) {
             name={action.icon}
             className={action.primary ? 'size-6' : 'size-5'}
           />
-          <span className="pointer-events-none absolute right-full mr-3 whitespace-nowrap rounded-md bg-slate-900 px-2.5 py-1.5 text-xs font-medium text-white opacity-0 shadow-sm transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">
-            {action.label}
+          <span className="pointer-events-none absolute end-full me-3 whitespace-nowrap rounded-md bg-slate-900 px-2.5 py-1.5 text-xs font-medium text-white opacity-0 shadow-sm transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">
+            {t(action.label)}
           </span>
         </Link>
       ))}

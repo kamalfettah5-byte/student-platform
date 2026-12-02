@@ -2,6 +2,7 @@ import { useEffect } from 'react'
 import { createPortal } from 'react-dom'
 import { cn } from '../../utils/cn'
 import { useFocusTrap } from './useFocusTrap'
+import { useTranslation } from '../../context/PreferencesContext'
 
 const sizes = {
   sm: 'max-w-sm',
@@ -23,6 +24,7 @@ function Modal({
   initialFocusRef = null,
   ...props
 }) {
+  const t = useTranslation()
   const dialogRef = useFocusTrap(isOpen, initialFocusRef)
 
   useEffect(() => {
@@ -89,7 +91,7 @@ function Modal({
               <button
                 type="button"
                 onClick={onClose}
-                aria-label="Close modal"
+                aria-label={t('Close modal')}
                 className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 transition-colors cursor-pointer"
               >
                 <svg

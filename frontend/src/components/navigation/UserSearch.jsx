@@ -4,6 +4,7 @@ import { getUserRoleLabel } from '../../constants/navigation'
 import { ROUTES } from '../../constants/routes'
 import { Avatar } from '../ui'
 import * as usersService from '../../features/users/users.service'
+import { useTranslation } from '../../context/PreferencesContext'
 
 function getSearchRole(user) {
   const role = getUserRoleLabel(user)
@@ -31,6 +32,7 @@ function highlightMatch(text, query) {
 }
 
 function UserSearch() {
+  const t = useTranslation()
   const [query, setQuery] = useState('')
   const [isOpen, setIsOpen] = useState(false)
   const [activeIndex, setActiveIndex] = useState(0)
@@ -55,12 +57,12 @@ function UserSearch() {
           setSearchResult({
             key: searchKey,
             users: [],
-            error: error.message || 'People could not be loaded.',
+            error: error.message || t('People could not be loaded.'),
           })
         }
       })
     return () => { active = false }
-  }, [searchKey])
+  }, [searchKey, t])
 
   const resultIsCurrent = searchResult.key === searchKey
   const matches = useMemo(() => {
@@ -114,6 +116,7 @@ function UserSearch() {
 
   return (
     <div ref={searchRef} className="relative min-w-0 flex-1 lg:w-[320px] lg:flex-none xl:w-[360px]">
+<<<<<<< HEAD
       <div className="flex items-center gap-2">
         <div className="relative min-w-0 flex-1">
           <input
@@ -173,6 +176,37 @@ function UserSearch() {
           </svg>
         </button>
       </div>
+=======
+      <SearchInput
+        value={query}
+        onChange={(event) => {
+          setQuery(event.target.value)
+          setActiveIndex(0)
+          setIsOpen(true)
+        }}
+        onClear={() => {
+          setQuery('')
+          setActiveIndex(0)
+          setIsOpen(true)
+          setSearchRevision((revision) => revision + 1)
+        }}
+        onFocus={() => {
+          setIsOpen(true)
+          setSearchRevision((revision) => revision + 1)
+        }}
+        onKeyDown={handleKeyDown}
+        role="combobox"
+        aria-label={t('Search people')}
+        aria-controls={listboxId}
+        aria-expanded={isOpen}
+        aria-autocomplete="list"
+        aria-activedescendant={activeOptionId}
+        placeholder={t('Search people')}
+        size="sm"
+        wrapperClassName="w-full"
+        className="min-w-0 rounded-xl bg-slate-50 focus:bg-white"
+      />
+>>>>>>> upstream/master
 
       {isOpen && (
         <div
@@ -180,12 +214,21 @@ function UserSearch() {
           className="fixed inset-x-3 top-[72px] z-50 max-h-[min(70vh,26rem)] overflow-y-auto rounded-2xl bg-white shadow-2xl ring-1 ring-slate-900/5 sm:absolute sm:inset-x-0 sm:top-full sm:mt-2 sm:max-h-96"
         >
           {!normalizedQuery ? (
+<<<<<<< HEAD
             <p role="status" className={messageClass}>
               Search for students, directors, associations, or representatives.
             </p>
           ) : !resultIsCurrent ? (
             <p role="status" className={messageClass}>
               Searching people…
+=======
+            <p role="status" className="px-4 py-3 text-sm text-slate-500">
+              {t('Search for students, directors, associations, or representatives.')}
+            </p>
+          ) : !resultIsCurrent ? (
+            <p role="status" className="px-4 py-3 text-sm text-slate-500">
+              {t('Searching people…')}
+>>>>>>> upstream/master
             </p>
           ) : searchResult.error ? (
             <p role="alert" className="px-4 py-6 text-center text-sm text-red-700">
@@ -193,12 +236,13 @@ function UserSearch() {
               <button
                 type="button"
                 onClick={() => setSearchRevision((revision) => revision + 1)}
-                className="ml-2 font-semibold underline"
+                className="ms-2 font-semibold underline"
               >
-                Try again
+                {t('Try again')}
               </button>
             </p>
           ) : matches.length === 0 ? (
+<<<<<<< HEAD
             <p role="status" className={messageClass}>
               No people found for “{query.trim()}”.
             </p>
@@ -241,6 +285,38 @@ function UserSearch() {
                         }`}
                       >
                         {role}
+=======
+            <p role="status" className="px-4 py-3 text-sm text-slate-500">
+              {t('No people found for “{query}”.', { query: query.trim() })}
+            </p>
+          ) : (
+            <div role="listbox" aria-label={t('People search results')}>
+              {matches.map((user, index) => {
+                return (
+                  <button
+                    key={user.id}
+                    id={`${listboxId}-${user.id}`}
+                    type="button"
+                    role="option"
+                    aria-selected={index === activeIndex}
+                    tabIndex={-1}
+                    onMouseEnter={() => setActiveIndex(index)}
+                    onClick={() => selectUser(user)}
+                    className="flex w-full min-w-0 items-center gap-3 px-3 py-2.5 text-start hover:bg-violet-50 focus-visible:bg-violet-50 focus-visible:outline-none"
+                  >
+                    <Avatar
+                      src={user.avatarUrl}
+                      name={user.name}
+                      alt=""
+                      size="sm"
+                    />
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate text-sm font-semibold text-slate-900">
+                        {user.name}
+                      </span>
+                      <span className="block truncate text-xs text-slate-500">
+                        {t(getSearchRole(user))}
+>>>>>>> upstream/master
                       </span>
                     </button>
                   )

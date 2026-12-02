@@ -41,6 +41,7 @@ function getAllowedCategories(user) {
 function makeActivity(kind, category, record, {
   title,
   summary = '',
+  summaryLabel = '',
   relatedTitle = '',
   relatedType = '',
   href = null,
@@ -57,6 +58,7 @@ function makeActivity(kind, category, record, {
       null,
     title,
     summary,
+    summaryLabel,
     relatedTitle,
     relatedType,
     href,
@@ -135,7 +137,8 @@ export async function getMyActivity(actorId) {
       activities.push(makeActivity('registration', ACTIVITY_CATEGORIES.EVENTS, registration, {
         title: 'Registered for an event',
         relatedTitle: event?.title || 'Event unavailable',
-        summary: event?.location ? `Location: ${event.location}` : '',
+          summary: event?.location || '',
+          summaryLabel: event?.location ? 'Location' : '',
         relatedType: 'event',
         href: event ? ROUTES.EVENT_DETAILS(event.id) : null,
       }))

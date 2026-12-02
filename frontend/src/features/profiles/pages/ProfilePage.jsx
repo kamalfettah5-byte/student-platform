@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Alert, Button, Card, FormField, Input, Textarea } from '../../../components/ui'
 import { useAuth } from '../../../context/AuthContext'
+import { useTranslation } from '../../../context/PreferencesContext'
 import * as profilesService from '../profiles.service'
 import ProfileDetails from './ProfileDetails'
 
@@ -73,6 +74,7 @@ async function createProfilePhoto(file) {
 
 function ProfilePage() {
   const { currentUser, setCurrentUser } = useAuth()
+  const t = useTranslation()
   const photoInputRef = useRef(null)
   const [profile, setProfile] = useState(null)
   const [form, setForm] = useState({ name: '', bio: '', phone: '' })
@@ -186,27 +188,27 @@ function ProfilePage() {
   return (
     <div className="mx-auto max-w-3xl space-y-5">
       <header>
-        <p className="text-xs font-bold uppercase tracking-[0.14em] text-violet-600">Account</p>
-        <h1 className="mt-1 text-2xl font-bold tracking-tight text-slate-950">My Profile</h1>
+        <p className="text-xs font-bold uppercase tracking-[0.14em] text-violet-600">{t('Account')}</p>
+        <h1 className="mt-1 text-2xl font-bold tracking-tight text-slate-950">{t('My Profile')}</h1>
         <p className="mt-1 text-sm leading-6 text-slate-500">
-          Update the profile information shown to the campus community.
+        {t('Update the profile information shown to the campus community.')}
         </p>
       </header>
 
-      {loading && <Card role="status" className="text-sm text-slate-500">Loading profile…</Card>}
+      {loading && <Card role="status" className="text-sm text-slate-500">{t('Loading profile…')}</Card>}
       {!loading && error && !profile && (
         <Alert
           variant="danger"
-          title="Profile unavailable"
-          action={<Button size="sm" variant="outline" onClick={() => setReload((count) => count + 1)}>Try again</Button>}
+          title={t('Profile unavailable')}
+          action={<Button size="sm" variant="outline" onClick={() => setReload((count) => count + 1)}>{t('Try again')}</Button>}
         >
-          {error}
+          {t(error)}
         </Alert>
       )}
       {!loading && profile && (
         <>
-          {error && <Alert variant="danger">{error}</Alert>}
-          {success && <Alert variant="success" onClose={() => setSuccess('')}>{success}</Alert>}
+          {error && <Alert variant="danger">{t(error)}</Alert>}
+          {success && <Alert variant="success" onClose={() => setSuccess('')}>{t(success)}</Alert>}
           <ProfileDetails
             profile={profile}
             avatarUrl={photoPreview || profile.avatarUrl}
@@ -218,9 +220,9 @@ function ProfilePage() {
           />
 
           <Card padding="lg">
-            <h2 className="mb-5 text-lg font-bold text-slate-950">Edit profile</h2>
+            <h2 className="mb-5 text-lg font-bold text-slate-950">{t('Edit profile')}</h2>
             <form noValidate onSubmit={handleSubmit} className="space-y-5">
-              <FormField label="Name" id="profile-name" required>
+              <FormField label={t('Name')} id="profile-name" required>
                 <Input
                   id="profile-name"
                   name="name"
@@ -231,7 +233,7 @@ function ProfilePage() {
                   required
                 />
               </FormField>
-              <FormField label="About" id="profile-bio">
+              <FormField label={t('About')} id="profile-bio">
                 <Textarea
                   id="profile-bio"
                   name="bio"
@@ -240,7 +242,7 @@ function ProfilePage() {
                   rows={4}
                 />
               </FormField>
-              <FormField label="Phone number" id="profile-phone">
+              <FormField label={t('Phone number')} id="profile-phone">
                 <Input
                   id="profile-phone"
                   name="phone"
@@ -252,7 +254,7 @@ function ProfilePage() {
               </FormField>
               <div className="flex justify-end border-t border-slate-100 pt-4">
                 <Button type="submit" isLoading={saving} disabled={processingPhoto}>
-                  Save profile
+                  {t('Save profile')}
                 </Button>
               </div>
             </form>

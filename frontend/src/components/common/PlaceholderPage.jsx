@@ -1,10 +1,12 @@
 import { cn } from '../../utils/cn'
+import { useTranslation } from '../../context/PreferencesContext'
 
 /**
  * PlaceholderPage — a minimal stub used during the layout phase.
  * Replace with the real page component once feature pages are implemented.
  */
 function PlaceholderPage({ title, description }) {
+  const t = useTranslation()
   return (
     <div
       className={cn(
@@ -28,12 +30,12 @@ function PlaceholderPage({ title, description }) {
           <path d="M9 9h6M9 12h6M9 15h4" />
         </svg>
       </div>
-      <h1 className="text-lg font-semibold text-slate-900">{title}</h1>
+      <h1 className="text-lg font-semibold text-slate-900">{t(title)}</h1>
       {description && (
-        <p className="mt-1.5 max-w-sm text-sm text-slate-500">{description}</p>
+        <p className="mt-1.5 max-w-sm text-sm text-slate-500">{t(description)}</p>
       )}
       <p className="mt-4 text-xs text-slate-400 uppercase tracking-wide font-medium">
-        Coming soon
+        {t('Coming soon')}
       </p>
     </div>
   )

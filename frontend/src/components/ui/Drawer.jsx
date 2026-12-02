@@ -2,10 +2,11 @@ import { useEffect } from 'react'
 import { createPortal } from 'react-dom'
 import { cn } from '../../utils/cn'
 import { useFocusTrap } from './useFocusTrap'
+import { useTranslation } from '../../context/PreferencesContext'
 
 const positionClasses = {
-  right: 'inset-y-0 right-0',
-  left: 'inset-y-0 left-0',
+  right: 'inset-y-0 end-0',
+  left: 'inset-y-0 start-0',
   top: 'inset-x-0 top-0',
   bottom: 'inset-x-0 bottom-0',
 }
@@ -48,6 +49,7 @@ function Drawer({
   footer,
   className,
 }) {
+  const t = useTranslation()
   const drawerRef = useFocusTrap(isOpen)
 
   useEffect(() => {
@@ -113,7 +115,7 @@ function Drawer({
               <button
                 type="button"
                 onClick={onClose}
-                aria-label="Close drawer"
+                aria-label={t('Close drawer')}
                 className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 transition-colors cursor-pointer"
               >
                 <svg

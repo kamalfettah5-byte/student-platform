@@ -3,6 +3,7 @@ import { useAuth } from '../../../context/AuthContext'
 import NavigationIcon from '../../../components/navigation/NavigationIcon'
 import { Button, Card } from '../../../components/ui'
 import { USER_ROLES } from '../../../constants/roles'
+import { useTranslation } from '../../../context/PreferencesContext'
 import { users } from '../../../mocks/data/users'
 import * as postsService from '../../posts/posts.service'
 import * as eventsService from '../../events/events.service'
@@ -16,6 +17,7 @@ import RecentClassIssues from '../components/RecentClassIssues'
 const developmentStudent = users.find((user) => user.id === 'student-1')
 
 function DashboardEmptyState({ title, description, icon }) {
+  const t = useTranslation()
   return (
     <Card
       padding="none"
@@ -25,8 +27,8 @@ function DashboardEmptyState({ title, description, icon }) {
       <span className="flex size-10 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600">
         <NavigationIcon name={icon} className="size-5" />
       </span>
-      <h2 className="mt-4 text-base font-semibold text-slate-900">{title}</h2>
-      <p className="mt-1 max-w-md text-sm leading-6 text-slate-500">{description}</p>
+      <h2 className="mt-4 text-base font-semibold text-slate-900">{t(title)}</h2>
+      <p className="mt-1 max-w-md text-sm leading-6 text-slate-500">{t(description)}</p>
     </Card>
   )
 }
@@ -41,6 +43,7 @@ function ClassInformation({ student, stacked = false }) {
 }
 
 function AssociationStats({ posts, events, associationId }) {
+  const t = useTranslation()
   const statistics = [
     {
       label: 'Published posts',
@@ -55,10 +58,10 @@ function AssociationStats({ posts, events, associationId }) {
   ]
 
   return (
-    <section aria-label="Association overview statistics" className="grid gap-3 sm:grid-cols-2">
+    <section aria-label={t('Association overview statistics')} className="grid gap-3 sm:grid-cols-2">
       {statistics.map((statistic) => (
         <Card key={statistic.label} padding="sm" className="rounded-2xl border-slate-200/75">
-          <p className="text-xs font-semibold text-slate-500">{statistic.label}</p>
+          <p className="text-xs font-semibold text-slate-500">{t(statistic.label)}</p>
           <p className="mt-2 text-2xl font-bold text-slate-950">{statistic.value}</p>
         </Card>
       ))}
@@ -68,6 +71,7 @@ function AssociationStats({ posts, events, associationId }) {
 
 function StudentDashboard({ postsData }) {
   const { currentUser } = useAuth()
+  const t = useTranslation()
   const isAssociation = currentUser?.role === USER_ROLES.ASSOCIATION
   const [loadedPosts, setLoadedPosts] = useState(postsData ?? [])
   const [postsLoading, setPostsLoading] = useState(postsData === undefined)
@@ -141,17 +145,17 @@ function StudentDashboard({ postsData }) {
 
   function renderPosts() {
     if (postsLoading) {
-      return <p role="status" className="rounded-xl border border-slate-200 bg-white p-6 text-sm text-slate-500">Loading campus posts…</p>
+      return <p role="status" className="rounded-xl border border-slate-200 bg-white p-6 text-sm text-slate-500">{t('Loading campus posts…')}</p>
     }
     if (postsError) {
       return (
         <Card className="space-y-3">
-          <p role="alert" className="text-sm text-red-700">{postsError}</p>
+          <p role="alert" className="text-sm text-red-700">{t(postsError)}</p>
           <Button size="sm" variant="outline" onClick={() => {
             setPostsLoading(true)
             setPostsError('')
             setPostsReload((count) => count + 1)
-          }}>Try again</Button>
+          }}>{t('Try again')}</Button>
         </Card>
       )
     }
@@ -170,17 +174,17 @@ function StudentDashboard({ postsData }) {
 
   function renderEventsPanel(layout = 'stacked') {
     if (eventsLoading) {
-      return <Card role="status" className="text-sm text-slate-500">Loading upcoming events…</Card>
+      return <Card role="status" className="text-sm text-slate-500">{t('Loading upcoming events…')}</Card>
     }
     if (eventsError) {
       return (
         <Card className="space-y-3">
-          <p role="alert" className="text-sm text-red-700">{eventsError}</p>
+          <p role="alert" className="text-sm text-red-700">{t(eventsError)}</p>
           <Button size="sm" variant="outline" onClick={() => {
             setEventsLoading(true)
             setEventsError('')
             setEventsReload((count) => count + 1)
-          }}>Try again</Button>
+          }}>{t('Try again')}</Button>
         </Card>
       )
     }
@@ -223,7 +227,7 @@ function StudentDashboard({ postsData }) {
           {renderPosts()}
           <aside
             className="min-w-0 space-y-5"
-            aria-label={isAssociation ? 'Association dashboard information' : 'Student dashboard information'}
+            aria-label={t(isAssociation ? 'Association dashboard information' : 'Student dashboard information')}
           >
             {renderEventsPanel()}
             {!isAssociation && <ClassInformation student={student} stacked />}

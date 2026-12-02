@@ -40,32 +40,32 @@ function StatCard({
 
   return (
     <Card
-      className={cn('flex flex-col justify-between', className)}
+      className={cn('nexus-surface flex min-h-36 flex-col justify-between rounded-2xl shadow-none', className)}
       padding="md"
       {...props}
     >
       <div>
-        <div className="flex items-center justify-between gap-2">
+        <div className="flex min-w-0 items-start justify-between gap-3">
           {title && (
-            <span className="text-sm font-medium text-slate-500 truncate">
+            <span className="min-w-0 break-words text-sm font-medium leading-5 text-slate-500">
               {title}
             </span>
           )}
           {icon && (
-            <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-violet-50 text-violet-600">
+            <div className="nexus-stat-icon flex size-10 shrink-0 items-center justify-center rounded-xl rtl:order-first">
               {icon}
             </div>
           )}
         </div>
 
-        <div className="mt-2 flex items-baseline">
-          <span className="text-2xl font-bold tracking-tight text-slate-900">
+        <div className="mt-4 flex items-baseline">
+          <span className="text-3xl font-semibold leading-none tracking-tight text-slate-900 tabular-nums">
             {value}
           </span>
         </div>
 
         {(change || description) && (
-          <div className="mt-3 flex items-center gap-2 text-xs">
+          <div className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs">
             {change && (
               <Badge
                 variant={currentChange.badgeVariant}
@@ -78,7 +78,7 @@ function StatCard({
             )}
 
             {description && (
-              <span className="text-slate-500 truncate">
+              <span className="min-w-0 break-words leading-5 text-slate-500">
                 {description}
               </span>
             )}

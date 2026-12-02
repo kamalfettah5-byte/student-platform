@@ -3,8 +3,9 @@ import { useAuth } from '../../context/AuthContext'
 import { getMobileNavigationItems } from '../../constants/navigation'
 import NavigationIcon from './NavigationIcon'
 import { cn } from '../../utils/cn'
+import { useTranslation } from '../../context/PreferencesContext'
 
-function MobileNavItem({ item, compact = false }) {
+function MobileNavItem({ item, compact = false, t }) {
   return (
     <li className="flex min-w-0 flex-1">
       <NavLink
@@ -30,7 +31,7 @@ function MobileNavItem({ item, compact = false }) {
                 isActive ? 'text-violet-600' : 'text-slate-400',
               )}
             />
-            <span className="min-w-0 max-w-full truncate leading-tight">{item.label}</span>
+            <span className="min-w-0 max-w-full truncate leading-tight">{t(item.label)}</span>
           </>
         )}
       </NavLink>
@@ -40,13 +41,14 @@ function MobileNavItem({ item, compact = false }) {
 
 function MobileNavigation() {
   const { currentUser } = useAuth()
+  const t = useTranslation()
   const mobileItems = getMobileNavigationItems(currentUser)
 
   if (mobileItems.length === 0) return null
 
   return (
     <nav
-      aria-label="Mobile navigation"
+      aria-label={t('Mobile navigation')}
       className={cn(
         'fixed inset-x-0 bottom-0 z-30 border-t border-slate-200 bg-white/95 backdrop-blur-sm',
         'safe-pb', // Respect safe area on devices with notch/home bar
@@ -61,6 +63,7 @@ function MobileNavigation() {
           <MobileNavItem
             key={item.path}
             item={item}
+            t={t}
             compact={mobileItems.length > 4}
           />
         ))}

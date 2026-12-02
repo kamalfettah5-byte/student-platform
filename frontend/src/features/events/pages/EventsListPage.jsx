@@ -4,6 +4,7 @@ import { Alert, Button, Card, ConfirmDialog, EmptyState } from '../../../compone
 import { ROUTES } from '../../../constants/routes'
 import { USER_ROLES } from '../../../constants/roles'
 import { useAuth } from '../../../context/AuthContext'
+import { useTranslation } from '../../../context/PreferencesContext'
 import * as eventsService from '../events.service'
 import EventCard from '../components/EventCard'
 import EventRegistrationDialog from '../components/EventRegistrationDialog'
@@ -12,6 +13,7 @@ const pageLoadedAt = Date.now()
 
 function EventsListPage() {
   const { currentUser } = useAuth()
+  const t = useTranslation()
   const [events, setEvents] = useState([])
   const [registeredEventIds, setRegisteredEventIds] = useState(new Set())
   const [selectedEvent, setSelectedEvent] = useState(null)
@@ -88,10 +90,10 @@ function EventsListPage() {
     <div className="mx-auto max-w-7xl space-y-6">
       <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <p className="text-xs font-bold uppercase tracking-[0.14em] text-indigo-600">Campus community</p>
-          <h1 className="mt-1 text-2xl font-bold tracking-tight text-slate-950">Events</h1>
+          <p className="text-xs font-bold uppercase tracking-[0.14em] text-indigo-600">{t('Campus community')}</p>
+          <h1 className="mt-1 text-2xl font-bold tracking-tight text-slate-950">{t('Events')}</h1>
           <p className="mt-1 max-w-2xl text-sm leading-6 text-slate-500">
-            Discover upcoming activities and revisit events from across campus.
+            {t('Discover upcoming activities and revisit events from across campus.')}
           </p>
         </div>
         {currentUser?.role === USER_ROLES.ASSOCIATION && (
@@ -99,7 +101,7 @@ function EventsListPage() {
             to={ROUTES.ASSOCIATION.CREATE_EVENT}
             className="inline-flex min-h-10 items-center justify-center rounded-lg bg-indigo-600 px-4 text-sm font-semibold text-white hover:bg-indigo-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2"
           >
-            Create event
+            {t('Create event')}
           </Link>
         )}
       </header>
@@ -107,34 +109,34 @@ function EventsListPage() {
       {error && (
         <Alert
           variant="danger"
-          title="Events unavailable"
+          title={t('Events unavailable')}
           action={<Button size="sm" variant="outline" onClick={() => {
             setLoading(true)
             setReload((count) => count + 1)
-          }}>Try again</Button>}
+          }}>{t('Try again')}</Button>}
         >
           {error}
         </Alert>
       )}
       {deletionError && (
-        <Alert variant="danger" title="Event could not be deleted">
+        <Alert variant="danger" title={t('Event could not be deleted')}>
           {deletionError}
         </Alert>
       )}
 
       {loading ? (
-        <Card role="status" className="text-sm text-slate-500">Loading events…</Card>
+        <Card role="status" className="text-sm text-slate-500">{t('Loading events…')}</Card>
       ) : !error && events.length === 0 ? (
         <EmptyState
-          title="No events yet"
-          description="Campus events will appear here when they are published."
+          title={t('No events yet')}
+          description={t('Campus events will appear here when they are published.')}
         />
       ) : !error && (
         <div className="space-y-8">
           <section aria-labelledby="upcoming-events-heading" className="space-y-4">
             <div className="flex items-center justify-between gap-3">
-              <h2 id="upcoming-events-heading" className="text-lg font-bold text-slate-900">Upcoming events</h2>
-              <span className="text-sm text-slate-500">{upcomingEvents.length} events</span>
+              <h2 id="upcoming-events-heading" className="text-lg font-bold text-slate-900">{t('Upcoming events')}</h2>
+              <span className="text-sm text-slate-500">{upcomingEvents.length} {t('events')}</span>
             </div>
             {upcomingEvents.length > 0 ? (
               <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
@@ -150,14 +152,14 @@ function EventsListPage() {
                 ))}
               </div>
             ) : (
-              <Card className="text-sm text-slate-500">There are no upcoming events right now.</Card>
+              <Card className="text-sm text-slate-500">{t('There are no upcoming events right now.')}</Card>
             )}
           </section>
 
           <section aria-labelledby="past-events-heading" className="space-y-4">
             <div className="flex items-center justify-between gap-3">
-              <h2 id="past-events-heading" className="text-lg font-bold text-slate-900">Past events</h2>
-              <span className="text-sm text-slate-500">{pastEvents.length} events</span>
+              <h2 id="past-events-heading" className="text-lg font-bold text-slate-900">{t('Past events')}</h2>
+              <span className="text-sm text-slate-500">{pastEvents.length} {t('events')}</span>
             </div>
             {pastEvents.length > 0 ? (
               <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
@@ -170,7 +172,7 @@ function EventsListPage() {
                 ))}
               </div>
             ) : (
-              <Card className="text-sm text-slate-500">Past events will appear here after they take place.</Card>
+              <Card className="text-sm text-slate-500">{t('Past events will appear here after they take place.')}</Card>
             )}
           </section>
 
@@ -178,9 +180,9 @@ function EventsListPage() {
             <section aria-labelledby="cancelled-events-heading" className="space-y-4">
               <div className="flex items-center justify-between gap-3">
                 <h2 id="cancelled-events-heading" className="text-lg font-bold text-slate-900">
-                  Cancelled events
+                  {t('Cancelled events')}
                 </h2>
-                <span className="text-sm text-slate-500">{cancelledEvents.length} events</span>
+                <span className="text-sm text-slate-500">{cancelledEvents.length} {t('events')}</span>
               </div>
               <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
                 {cancelledEvents.map((event) => (
@@ -204,11 +206,11 @@ function EventsListPage() {
         isOpen={Boolean(eventToDelete)}
         onClose={() => setEventToDelete(null)}
         onConfirm={handleDeleteEvent}
-        title="Delete this event?"
+        title={t('Delete this event?')}
         message={eventToDelete
-          ? `Delete “${eventToDelete.title}”? This permanently removes its registrations and sends a notice to all platform users.`
+          ? t('Delete “{title}”? This permanently removes its registrations and sends a notice to all users.', { title: eventToDelete.title })
           : ''}
-        confirmText="Delete event"
+        confirmText={t('Delete event')}
         isLoading={deleting}
       />
     </div>

@@ -267,7 +267,8 @@ describe('application router', () => {
 
     await user.click(within(menu).getByRole('menuitem', { name: 'Settings' }))
     expect(screen.queryByRole('menu')).not.toBeInTheDocument()
-    expect(memoryRouter.state.location.pathname).toBe('/feed')
+    expect(memoryRouter.state.location.pathname).toBe('/settings')
+    expect(await screen.findByRole('heading', { name: 'Settings' })).toBeInTheDocument()
 
     await user.click(screen.getByRole('button', { name: 'Open user menu' }))
     menu = screen.getByRole('menu')

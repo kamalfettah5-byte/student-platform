@@ -4,6 +4,7 @@ import { Alert, Button, Card, FileUpload, FormField, Input, Textarea } from '../
 import { ROUTES } from '../../../constants/routes'
 import { USER_ROLES } from '../../../constants/roles'
 import { useAuth } from '../../../context/AuthContext'
+import { useTranslation } from '../../../context/PreferencesContext'
 import * as eventsService from '../events.service'
 
 const MAX_IMAGE_SIZE = 2 * 1024 * 1024
@@ -27,6 +28,7 @@ function EventFormPage() {
   const { eventId } = useParams()
   const navigate = useNavigate()
   const { currentUser } = useAuth()
+  const t = useTranslation()
   const isEditing = Boolean(eventId)
   const [title, setTitle] = useState('')
   const [description, setDescription] = useState('')
@@ -149,8 +151,8 @@ function EventFormPage() {
   if (currentUser?.role !== USER_ROLES.ASSOCIATION) {
     return (
       <div className="mx-auto max-w-3xl">
-        <Alert variant="danger" title="Event management unavailable">
-          Only Association accounts can create or edit events.
+        <Alert variant="danger" title={t('Event management unavailable')}>
+          {t('Only Association accounts can create or edit events.')}
         </Alert>
       </div>
     )
@@ -159,46 +161,46 @@ function EventFormPage() {
   return (
     <div className="mx-auto max-w-3xl space-y-5">
       <header>
-        <p className="text-xs font-bold uppercase tracking-[0.14em] text-indigo-600">Association events</p>
+        <p className="text-xs font-bold uppercase tracking-[0.14em] text-indigo-600">{t('Association events')}</p>
         <h1 className="mt-1 text-2xl font-bold tracking-tight text-slate-950">
-          {isEditing ? 'Edit Event' : 'Create Event'}
+          {t(isEditing ? 'Edit Event' : 'Create Event')}
         </h1>
         <p className="mt-1 text-sm leading-6 text-slate-500">
-          {isEditing ? 'Update the details for your campus event.' : 'Publish an activity for the campus community.'}
+          {t(isEditing ? 'Update the details for your campus event.' : 'Publish an activity for the campus community.')}
         </p>
       </header>
 
       {loading ? (
-        <Card role="status" className="text-sm text-slate-500">Loading event…</Card>
+        <Card role="status" className="text-sm text-slate-500">{t('Loading event…')}</Card>
       ) : permissionDenied || (error && isEditing) ? (
-        <Alert variant="danger" title="Event unavailable">{error}</Alert>
+        <Alert variant="danger" title={t('Event unavailable')}>{t(error)}</Alert>
       ) : (
         <Card padding="lg">
-          {error && <Alert variant="danger" className="mb-5">{error}</Alert>}
+          {error && <Alert variant="danger" className="mb-5">{t(error)}</Alert>}
           <form onSubmit={handleSubmit} className="space-y-5" noValidate>
-            <FormField label="Event title" required>
+            <FormField label={t('Event title')} required>
               <Input
                 name="title"
                 maxLength={180}
                 value={title}
                 onChange={(inputEvent) => setTitle(inputEvent.target.value)}
-                placeholder="Give your event a clear title"
+                placeholder={t('Give your event a clear title')}
                 required
               />
             </FormField>
-            <FormField label="Description" required helperText={`${description.length}/5000 characters`}>
+            <FormField label={t('Description')} required helperText={`${description.length}/5000 ${t('characters')}`}>
               <Textarea
                 name="description"
                 rows={6}
                 maxLength={5000}
                 value={description}
                 onChange={(inputEvent) => setDescription(inputEvent.target.value)}
-                placeholder="What should participants know?"
+                placeholder={t('What should participants know?')}
                 required
               />
             </FormField>
             <div className="grid gap-5 sm:grid-cols-2">
-              <FormField label="Date and time" required>
+              <FormField label={t('Date and time')} required>
                 <Input
                   type="datetime-local"
                   name="date"
@@ -208,13 +210,13 @@ function EventFormPage() {
                   required
                 />
               </FormField>
-              <FormField label="Location" required>
+              <FormField label={t('Location')} required>
                 <Input
                   name="location"
                   maxLength={240}
                   value={location}
                   onChange={(inputEvent) => setLocation(inputEvent.target.value)}
-                  placeholder="Building, room, or meeting point"
+                  placeholder={t('Building, room, or meeting point')}
                   required
                 />
               </FormField>
@@ -222,37 +224,37 @@ function EventFormPage() {
             {!imagePreview && (
               <FileUpload
                 key={imageUploadKey}
-                label="Event image (optional)"
+                label={t('Event image (optional)')}
                 accept=".jpg,.jpeg,.png,.webp"
                 maxSize={MAX_IMAGE_SIZE}
                 files={imageFile ? [imageFile] : []}
                 onChange={handleImageChange}
-                helperText="PNG, JPG, or WebP up to 2 MB."
+                helperText={t('PNG, JPG, or WebP up to 2 MB.')}
               />
             )}
             {imagePreview && (
               <div className="space-y-2">
-                <p className="text-sm font-medium text-slate-700">Image preview</p>
+                <p className="text-sm font-medium text-slate-700">{t('Image preview')}</p>
                 <div className="relative">
                   <img
                     src={imagePreview}
-                    alt="Preview of the event"
+                    alt={t('Preview of the event')}
                     className="max-h-80 w-full rounded-xl border border-slate-200 object-contain"
                   />
                   <Button
                     type="button"
                     size="sm"
                     variant="ghost"
-                    aria-label="Remove selected image"
+                    aria-label={t('Remove selected image')}
                     onClick={handleRemoveImage}
-                    className="absolute right-2 top-2 bg-white/95 shadow"
+                    className="absolute end-2 top-2 bg-white/95 shadow"
                   >
                     X
                   </Button>
                 </div>
                 {isEditing && imageUrl && !imageFile && (
                   <Button type="button" size="sm" variant="outline" onClick={handleReplaceImage}>
-                    Replace image
+                    {t('Replace image')}
                   </Button>
                 )}
               </div>
@@ -262,10 +264,10 @@ function EventFormPage() {
                 to={ROUTES.ASSOCIATION.MY_EVENTS}
                 className="inline-flex h-10 items-center justify-center rounded-lg border border-slate-200 px-4 text-sm font-medium text-slate-700 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
               >
-                Cancel
+                {t('Cancel')}
               </Link>
               <Button type="submit" isLoading={saving}>
-                {isEditing ? 'Save changes' : 'Publish event'}
+                {t(isEditing ? 'Save changes' : 'Publish event')}
               </Button>
             </div>
           </form>

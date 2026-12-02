@@ -14,7 +14,7 @@ function DropdownMenuItem({
     <DropdownItem className={className} {...props}>
       <span className="flex-1 truncate">{children}</span>
       {shortcut && (
-        <kbd className="ml-auto text-[11px] font-mono tracking-wider text-slate-400 select-none">
+        <kbd className="ms-auto text-[11px] font-mono tracking-wider text-slate-400 select-none">
           {shortcut}
         </kbd>
       )}

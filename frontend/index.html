@@ -6,6 +6,19 @@
     <meta name="theme-color" content="#ffffff" />
     <link rel="icon" type="image/png" href="/nexus-logo.png" />
     <title>NEXUS</title>
+    <script>
+      try {
+        const saved = JSON.parse(localStorage.getItem('nexus.preferences.v1') || '{}')
+        const language = ['en', 'fr', 'ar'].includes(saved.language) ? saved.language : 'en'
+        const theme = ['light', 'dark'].includes(saved.theme) ? saved.theme : 'light'
+        document.documentElement.lang = language
+        document.documentElement.dir = language === 'ar' ? 'rtl' : 'ltr'
+        document.documentElement.dataset.theme = theme
+        document.querySelector('meta[name="theme-color"]').content = theme === 'dark' ? '#101923' : '#ffffff'
+      } catch {
+        document.documentElement.dataset.theme = 'light'
+      }
+    </script>
   </head>
   <body>
     <div id="root"></div>

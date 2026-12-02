@@ -10,13 +10,24 @@ import BrandWordmark from './BrandWordmark'
 import UserSearch from './UserSearch'
 import { cn } from '../../utils/cn'
 import NotificationsPopover from '../../features/notifications/components/NotificationsPopover'
+import { useTranslation } from '../../context/PreferencesContext'
+
+function getWorkspaceLabel(user) {
+  if (!user) return 'Student workspace'
+  if (user.role === USER_ROLES.DIRECTOR) return 'Director workspace'
+  if (user.role === USER_ROLES.ASSOCIATION) return 'Association workspace'
+  if (isRepresentative(user)) return 'Representative workspace'
+  return 'Student workspace'
+}
 
 function Topbar() {
   const { currentUser, logout } = useAuth()
   const navigate = useNavigate()
   const location = useLocation()
+  const t = useTranslation()
 
   const roleLabel = getUserRoleLabel(currentUser)
+  const workspaceLabel = getWorkspaceLabel(currentUser)
   const creationAction = currentUser?.role === USER_ROLES.ASSOCIATION
     ? {
       label: 'Create Event',
@@ -40,33 +51,34 @@ function Topbar() {
           ? 'Profile'
           : location.pathname === ROUTES.STUDENT.MY_ACTIVITY
             ? 'My Activity'
+            : location.pathname === ROUTES.SETTINGS
+              ? 'Settings'
           : 'NEXUS'
 
   return (
     <header
-      className="relative flex h-[72px] items-center gap-2 border-b border-slate-200/80 bg-white px-3 sm:gap-3 sm:px-5 lg:px-7 xl:h-[70px] xl:rounded-2xl xl:border xl:border-slate-200/80 xl:px-7 xl:shadow-[0_8px_24px_rgba(15,23,42,0.035)]"
+      className="nexus-topbar relative flex h-[72px] items-center gap-2 border-b border-slate-200/80 bg-white px-3 sm:gap-3 sm:px-5 lg:px-7 xl:h-[70px] xl:rounded-2xl xl:border xl:border-slate-200/80 xl:px-7 xl:shadow-[0_8px_24px_rgba(15,23,42,0.035)]"
       role="banner"
     >
       <NavLink
         to={ROUTES.HOME}
-        aria-label="NEXUS — go to home"
+        aria-label={t('NEXUS — go to home')}
         className="flex shrink-0 items-center gap-2 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 lg:hidden"
       >
         <BrandMark />
         <span className="hidden sm:inline"><BrandWordmark /></span>
       </NavLink>
 
-      <div className="hidden min-w-0 lg:block">
-        <p className="truncate text-sm font-bold text-slate-900 sm:text-base">{pageTitle}</p>
-        <p className="hidden text-xs text-slate-500 sm:block">Student workspace</p>
+      <div className="hidden w-36 min-w-0 shrink-0 lg:block xl:w-40">
+        <p className="truncate text-sm font-bold text-slate-900 sm:text-base">{t(pageTitle)}</p>
+        <p className="hidden text-xs text-slate-500 sm:block">{t(workspaceLabel)}</p>
       </div>
 
       <UserSearch />
 
-      <div className="hidden flex-1 lg:block" />
+      <div className="hidden min-w-0 flex-1 lg:block" />
 
-      {/* Right-side actions */}
-      <div className="flex items-center gap-1.5">
+      <div className="flex shrink-0 items-center gap-1.5">
         <NotificationsPopover />
 
         {/* User account dropdown */}
@@ -81,7 +93,7 @@ function Topbar() {
                   'text-sm text-slate-700 transition-colors',
                   'hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500',
                 )}
-                aria-label="Open user menu"
+                aria-label={t('Open user menu')}
               >
                 <Avatar
                   src={currentUser.avatarUrl}
@@ -100,7 +112,7 @@ function Topbar() {
                 {currentUser.name || currentUser.email}
               </p>
               <div className="mt-0.5 flex items-center gap-1.5">
-                <Badge variant="primary" size="xs">{roleLabel}</Badge>
+                <Badge variant="primary" size="xs">{t(roleLabel)}</Badge>
               </div>
             </div>
 
@@ -112,7 +124,7 @@ function Topbar() {
                   icon={<NavigationIcon name={creationAction.icon} className="size-4" />}
                   onClick={() => navigate(creationAction.path)}
                 >
-                  {creationAction.label}
+                  {t(creationAction.label)}
                 </DropdownItem>
                 <DropdownDivider />
               </>
@@ -122,7 +134,7 @@ function Topbar() {
               icon={<NavigationIcon name="user-round" className="size-4" />}
               onClick={() => navigate(ROUTES.PROFILE)}
             >
-              My Profile
+              {t('My Profile')}
             </DropdownItem>
 
             {currentUser.role === USER_ROLES.ASSOCIATION && (
@@ -132,13 +144,13 @@ function Topbar() {
                   icon={<NavigationIcon name="message-square-warning" className="size-4" />}
                   onClick={() => navigate(ROUTES.ISSUES)}
                 >
-                  Class Issues
+                  {t('Class Issues')}
                 </DropdownItem>
                 <DropdownItem
                   icon={<NavigationIcon name="activity" className="size-4" />}
                   onClick={() => navigate(ROUTES.STUDENT.MY_ACTIVITY)}
                 >
-                  My Activity
+                  {t('My Activity')}
                 </DropdownItem>
               </div>
             )}
@@ -150,34 +162,34 @@ function Topbar() {
                   icon={<NavigationIcon name="layout-dashboard" className="size-4" />}
                   onClick={() => navigate(ROUTES.DIRECTOR.DASHBOARD)}
                 >
-                  Dashboard
+                  {t('Dashboard')}
                 </DropdownItem>
                 <DropdownItem
                   icon={<NavigationIcon name="users" className="size-4" />}
                   onClick={() => navigate(ROUTES.DIRECTOR.STUDENTS)}
                 >
-                  User Deletion
+                  {t('User Deletion')}
                 </DropdownItem>
                 <DropdownItem
                   icon={<NavigationIcon name="building-2" className="size-4" />}
                   onClick={() => navigate(ROUTES.DIRECTOR.ASSOCIATIONS)}
                 >
-                  Associations Management
+                  {t('Associations Management')}
                 </DropdownItem>
                 <DropdownItem
                   icon={<NavigationIcon name="user-check" className="size-4" />}
                   onClick={() => navigate(ROUTES.DIRECTOR.REPRESENTATIVES)}
                 >
-                  Representatives Management
+                  {t('Representatives Management')}
                 </DropdownItem>
               </div>
             )}
 
             <DropdownItem
               icon={<NavigationIcon name="settings" className="size-4" />}
-              onClick={() => {}}
+              onClick={() => navigate(ROUTES.SETTINGS)}
             >
-              Settings
+              {t('Settings')}
             </DropdownItem>
 
             <DropdownDivider />
@@ -187,7 +199,7 @@ function Topbar() {
               icon={<NavigationIcon name="log-out" className="size-4" />}
               onClick={logout}
             >
-              Sign out
+              {t('Sign out')}
             </DropdownItem>
           </Dropdown>
         ) : (
@@ -198,7 +210,7 @@ function Topbar() {
               'transition-colors hover:bg-violet-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500',
             )}
           >
-            Sign in
+            {t('Sign in')}
           </NavLink>
         )}
       </div>

@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react'
 import { Alert, Button, FormField, Input, Modal, Textarea } from '../../../components/ui'
 import * as eventsService from '../events.service'
+import { useTranslation } from '../../../context/PreferencesContext'
 
 function isValidPhoneNumber(value) {
   const phone = value.trim()
@@ -9,6 +10,7 @@ function isValidPhoneNumber(value) {
 }
 
 function EventRegistrationDialog({ event, userId, onClose, onRegistered }) {
+  const t = useTranslation()
   const phoneInputRef = useRef(null)
   const [phone, setPhone] = useState('')
   const [message, setMessage] = useState('')
@@ -20,12 +22,12 @@ function EventRegistrationDialog({ event, userId, onClose, onRegistered }) {
     submitEvent.preventDefault()
     setError('')
     if (!phone.trim()) {
-      setError('Enter your phone number to register.')
+      setError(t('Enter your phone number to register.'))
       phoneInputRef.current?.focus()
       return
     }
     if (!isValidPhoneNumber(phone)) {
-      setError('Enter a valid phone number with 7 to 15 digits.')
+      setError(t('Enter a valid phone number with 7 to 15 digits.'))
       phoneInputRef.current?.focus()
       return
     }
@@ -40,7 +42,7 @@ function EventRegistrationDialog({ event, userId, onClose, onRegistered }) {
       setRegisteredEvent(updatedEvent)
       onRegistered?.(updatedEvent)
     } catch (registrationError) {
-      setError(registrationError.message || 'Your registration could not be completed.')
+      setError(t(registrationError.message || 'Your registration could not be completed.'))
     } finally {
       setSaving(false)
     }
@@ -54,8 +56,8 @@ function EventRegistrationDialog({ event, userId, onClose, onRegistered }) {
     <Modal
       isOpen={Boolean(event)}
       onClose={saving ? undefined : handleClose}
-      title={registeredEvent ? 'Registration confirmed' : `Register for ${event?.title ?? 'event'}`}
-      description={registeredEvent ? undefined : 'Share your phone number with the event organizer.'}
+      title={registeredEvent ? t('Registration confirmed') : t('Register for {event}', { event: event?.title ?? t('Register for event') })}
+      description={registeredEvent ? undefined : t('Share your phone number with the event organizer.')}
       initialFocusRef={phoneInputRef}
       className="max-h-[calc(100dvh-2rem)] overflow-y-auto"
     >
@@ -63,23 +65,23 @@ function EventRegistrationDialog({ event, userId, onClose, onRegistered }) {
         <div className="space-y-5">
           <div role="status" aria-live="polite" className="rounded-xl bg-emerald-50 p-4">
             <p className="font-semibold text-emerald-800">
-              You’re registered for {registeredEvent.title}.
+              {t('You’re registered for {event}.', { event: registeredEvent.title })}
             </p>
             <p className="mt-1 text-sm text-emerald-700">
-              The event now has {registeredEvent.participantCount} participant{registeredEvent.participantCount === 1 ? '' : 's'}.
+              {t('The event now has {count} participants.', { count: registeredEvent.participantCount })}
             </p>
           </div>
           <div className="flex justify-end">
-            <Button onClick={handleClose}>Done</Button>
+            <Button onClick={handleClose}>{t('Done')}</Button>
           </div>
         </div>
       ) : (
         <form noValidate onSubmit={handleSubmit} className="space-y-5">
-          {error && <Alert variant="danger">{error}</Alert>}
+          {error && <Alert variant="danger">{t(error)}</Alert>}
           <FormField
-            label="Phone number"
+            label={t('Phone number')}
             required
-            helperText="Used by the organizer to coordinate this event."
+            helperText={t('Used by the organizer to coordinate this event.')}
           >
             <Input
               ref={phoneInputRef}
@@ -93,22 +95,22 @@ function EventRegistrationDialog({ event, userId, onClose, onRegistered }) {
               required
             />
           </FormField>
-          <FormField label="Message (optional)" helperText="Add a short note for the organizer, if needed.">
+          <FormField label={t('Message (optional)')} helperText={t('Add a short note for the organizer, if needed.')}>
             <Textarea
               name="message"
               rows={3}
               maxLength={280}
-              placeholder="Anything the organizer should know?"
+              placeholder={t('Anything the organizer should know?')}
               value={message}
               onChange={(inputEvent) => setMessage(inputEvent.target.value)}
             />
           </FormField>
           <div className="flex flex-col-reverse gap-2 border-t border-slate-100 pt-4 sm:flex-row sm:justify-end">
             <Button type="button" variant="outline" onClick={handleClose} disabled={saving}>
-              Cancel
+              {t('Cancel')}
             </Button>
             <Button type="submit" disabled={saving}>
-              {saving ? 'Registering…' : 'Confirm registration'}
+              {saving ? t('Registering…') : t('Confirm registration')}
             </Button>
           </div>
         </form>

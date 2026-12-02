@@ -1,8 +1,9 @@
-import { createBrowserRouter, Link, Navigate } from 'react-router'
+import { createBrowserRouter, Navigate } from 'react-router'
 
 import MainLayout from '../layouts/MainLayout'
 import PublicLayout from '../layouts/PublicLayout'
 import PlaceholderPage from '../components/common/PlaceholderPage'
+import NotFoundPage from '../components/common/NotFoundPage'
 import StudentDashboard from '../features/students/pages/StudentDashboard'
 import EventsListPage from '../features/events/pages/EventsListPage'
 import EventDetailsPage from '../features/events/pages/EventDetailsPage'
@@ -22,6 +23,7 @@ import StudentsPage from '../features/director/pages/StudentsPage'
 import AssociationsPage from '../features/director/pages/AssociationsPage'
 import RepresentativesPage from '../features/director/pages/RepresentativesPage'
 import MockLoginPage from '../features/auth/pages/MockLoginPage'
+import SettingsPage from '../features/settings/pages/SettingsPage'
 import { ROUTES } from '../constants/routes'
 import { USER_ROLES } from '../constants/roles'
 import {
@@ -96,6 +98,10 @@ const router = createBrowserRouter([
           {
             path: ROUTES.PROFILE,
             element: <ProfilePage />,
+          },
+          {
+            path: ROUTES.SETTINGS,
+            element: <SettingsPage />,
           },
           {
             path: ROUTES.USER_PROFILE(':userId'),
@@ -231,21 +237,7 @@ const router = createBrowserRouter([
   },
   {
     path: '*',
-    element: (
-      <div className="flex min-h-screen flex-col items-center justify-center gap-4 bg-slate-50 p-8 text-center">
-        <p className="text-6xl font-bold text-slate-200">404</p>
-        <h1 className="text-xl font-semibold text-slate-800">Page not found</h1>
-        <p className="text-sm text-slate-500">
-          The page you are looking for does not exist or has been moved.
-        </p>
-        <Link
-          to={ROUTES.HOME}
-          className="mt-2 inline-flex items-center rounded-lg bg-violet-600 px-4 py-2 text-sm font-medium text-white hover:bg-violet-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500"
-        >
-          Go home
-        </Link>
-      </div>
-    ),
+    element: <NotFoundPage />,
   },
 ])
 

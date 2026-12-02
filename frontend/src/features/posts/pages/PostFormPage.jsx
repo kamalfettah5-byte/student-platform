@@ -5,6 +5,7 @@ import { ROUTES } from '../../../constants/routes'
 import { USER_ROLES } from '../../../constants/roles'
 import { useAuth } from '../../../context/AuthContext'
 import { isRepresentative } from '../../../constants/navigation'
+import { useTranslation } from '../../../context/PreferencesContext'
 import * as postsService from '../posts.service'
 import { canCreatePost, canEditPost } from '../postPermissions'
 
@@ -23,6 +24,7 @@ function PostFormPage() {
   const { postId } = useParams()
   const navigate = useNavigate()
   const { currentUser } = useAuth()
+  const t = useTranslation()
   const isEditing = Boolean(postId)
   const [content, setContent] = useState('')
   const [imageUrl, setImageUrl] = useState(null)
@@ -133,32 +135,32 @@ function PostFormPage() {
     <div className="mx-auto max-w-3xl space-y-5">
       <header>
         <p className="text-xs font-bold uppercase tracking-[0.14em] text-violet-600">
-          {isEditing ? 'Post management' : 'Campus community'}
+          {t(isEditing ? 'Post management' : 'Campus community')}
         </p>
         <h1 className="mt-1 text-2xl font-bold tracking-tight text-slate-950">
-          {isEditing ? 'Edit Post' : 'Create Post'}
+          {t(isEditing ? 'Edit Post' : 'Create Post')}
         </h1>
         <p className="mt-1 text-sm leading-6 text-slate-500">
-          {isEditing ? 'Update your announcement and attachment.' : 'Share an update with your campus community.'}
+          {t(isEditing ? 'Update your announcement and attachment.' : 'Share an update with your campus community.')}
         </p>
       </header>
 
       {loading ? (
-        <Card role="status" className="text-sm text-slate-500">Loading post…</Card>
+        <Card role="status" className="text-sm text-slate-500">{t('Loading post…')}</Card>
       ) : error && isEditing && !canEdit ? (
-        <Alert variant="danger" title="Post unavailable">{error}</Alert>
+        <Alert variant="danger" title={t('Post unavailable')}>{t(error)}</Alert>
       ) : !isEditing && !canCreate ? (
-        <Alert variant="danger" title="Post creation unavailable">
-          Your account does not have permission to create posts.
+        <Alert variant="danger" title={t('Post creation unavailable')}>
+          {t('Your account does not have permission to create posts.')}
         </Alert>
       ) : (
         <Card padding="lg">
-          {error && <Alert variant="danger" className="mb-5">{error}</Alert>}
+          {error && <Alert variant="danger" className="mb-5">{t(error)}</Alert>}
           <form onSubmit={handleSubmit} className="space-y-5" noValidate>
             <FormField
-              label="Post content"
+              label={t('Post content')}
               required
-              helperText={`${content.length}/5000 characters`}
+              helperText={`${content.length}/5000 ${t('characters')}`}
               id="post-content"
             >
               <Textarea
@@ -166,7 +168,7 @@ function PostFormPage() {
                 name="content"
                 rows={7}
                 maxLength={5000}
-                placeholder="What would you like to share?"
+                placeholder={t('What would you like to share?')}
                 value={content}
                 onChange={(event) => setContent(event.target.value)}
                 aria-required="true"
@@ -175,29 +177,29 @@ function PostFormPage() {
 
             {!imagePreview && !imageFile && (
               <FileUpload
-                label="Image attachment (optional)"
+                label={t('Image attachment (optional)')}
                 accept="image/*"
                 maxSize={MAX_IMAGE_SIZE}
                 files={[]}
                 onChange={handleImageChange}
-                helperText="PNG, JPG, GIF, or WebP up to 2 MB."
+                helperText={t('PNG, JPG, GIF, or WebP up to 2 MB.')}
               />
             )}
 
             {imagePreview && (
               <div className="space-y-2">
-                <p className="text-sm font-medium text-slate-700">Image preview</p>
+                <p className="text-sm font-medium text-slate-700">{t('Image preview')}</p>
                 <div className="relative">
                   <img
                     src={imagePreview}
-                    alt="Preview of the post attachment"
+                    alt={t('Preview of the post attachment')}
                     className="max-h-80 w-full rounded-xl border border-slate-200 object-contain"
                   />
                   <button
                     type="button"
-                    aria-label="Remove selected image"
+                    aria-label={t('Remove selected image')}
                     onClick={handleRemoveImage}
-                    className="absolute right-2 top-2 inline-flex size-8 items-center justify-center rounded-full bg-white text-lg font-bold text-slate-700 shadow hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500"
+                    className="absolute end-2 top-2 inline-flex size-8 items-center justify-center rounded-full bg-white text-lg font-bold text-slate-700 shadow hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500"
                   >
                     <span aria-hidden="true">×</span>
                   </button>
@@ -210,10 +212,10 @@ function PostFormPage() {
                 to={isEditing ? ROUTES.POSTS.DETAIL(postId) : ROUTES.FEED}
                 className="inline-flex h-10 items-center justify-center rounded-lg border border-slate-200 px-4 text-sm font-medium text-slate-700 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500"
               >
-                Cancel
+                {t('Cancel')}
               </Link>
               <Button type="submit" isLoading={saving} disabled={!canSubmit}>
-                {isEditing ? 'Save changes' : 'Publish post'}
+                {t(isEditing ? 'Save changes' : 'Publish post')}
               </Button>
             </div>
           </form>

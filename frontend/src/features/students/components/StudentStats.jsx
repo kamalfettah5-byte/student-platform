@@ -2,6 +2,7 @@ import NavigationIcon from '../../../components/navigation/NavigationIcon'
 import { isRepresentative } from '../../../constants/navigation'
 import { users as mockUsers } from '../../../mocks/data/users'
 import { issues as mockIssues } from '../../../mocks/data/issues'
+import { useTranslation } from '../../../context/PreferencesContext'
 
 const dashboardOpenedAt = Date.now()
 
@@ -11,6 +12,7 @@ function StudentStats({
   issues = mockIssues,
   registeredEventIds = new Set(),
 }) {
+  const t = useTranslation()
   const activeRepresentatives = users.filter(isRepresentative).length
   const upcomingEvents = events.filter((event) => new Date(event.date).getTime() >= dashboardOpenedAt).length
   const recentIssues = issues.length
@@ -23,7 +25,7 @@ function StudentStats({
 
   return (
     <section aria-labelledby="overview-heading">
-      <h2 id="overview-heading" className="sr-only">Overview statistics</h2>
+      <h2 id="overview-heading" className="sr-only">{t('Overview statistics')}</h2>
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4 xl:gap-4">
         {stats.map((stat) => (
           <div
@@ -34,10 +36,10 @@ function StudentStats({
               <NavigationIcon name={stat.icon} className="size-4" />
             </span>
             <div className="min-w-0">
-              <p className="truncate text-xs font-semibold text-slate-500 sm:text-[13px]">{stat.title}</p>
+              <p className="truncate text-xs font-semibold text-slate-500 sm:text-[13px]">{t(stat.title)}</p>
               <div className="mt-1 flex items-baseline gap-2">
                 <p className="text-[26px] font-bold leading-none tracking-[-0.03em] text-slate-950">{stat.value}</p>
-                <p className="truncate text-[11px] font-medium text-slate-400">{stat.description}</p>
+                <p className="truncate text-[11px] font-medium text-slate-400">{t(stat.description)}</p>
               </div>
             </div>
           </div>

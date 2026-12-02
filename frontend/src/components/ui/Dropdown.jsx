@@ -7,7 +7,9 @@ import {
   isValidElement,
   cloneElement,
 } from 'react'
+import { createPortal } from 'react-dom'
 import { cn } from '../../utils/cn'
+import { useFloatingPosition } from './useFloatingPosition'
 
 const DropdownContext = createContext(null)
 
@@ -22,6 +24,14 @@ function Dropdown({
   const dropdownRef = useRef(null)
   const triggerRef = useRef(null)
   const menuRef = useRef(null)
+  const alignToLogicalEdge = align === 'left' ? 'start' : 'end'
+  const position = useFloatingPosition({
+    open: isOpen,
+    anchorRef: triggerRef,
+    panelRef: menuRef,
+    side: 'bottom',
+    align: alignToLogicalEdge,
+  })
 
   const getMenuItems = () => {
     if (!menuRef.current) return []
@@ -96,7 +106,11 @@ function Dropdown({
     if (!isOpen) return
 
     function handleClickOutside(event) {
-      if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
+      if (
+        dropdownRef.current &&
+        !dropdownRef.current.contains(event.target) &&
+        !menuRef.current?.contains(event.target)
+      ) {
         setIsOpen(false)
       }
     }
@@ -180,26 +194,32 @@ function Dropdown({
 
   return (
     <DropdownContext.Provider value={{ isOpen, close, closeOnClick }}>
-      <div ref={dropdownRef} className="relative inline-block text-left">
+      <div ref={dropdownRef} className="relative inline-block text-start">
         {renderTrigger()}
 
-        {isOpen && (
+        {isOpen && typeof document !== 'undefined' && createPortal(
           <div
             ref={menuRef}
             role="menu"
             aria-orientation="vertical"
             tabIndex={-1}
             onKeyDown={handleMenuKeyDown}
+            style={{
+              position: 'fixed',
+              left: position?.left ?? 8,
+              top: position?.top ?? 8,
+              maxHeight: position?.maxHeight,
+            }}
             className={cn(
-              'absolute top-full z-40 mt-1.5 min-w-48 py-1',
+              'z-40 min-w-[min(12rem,calc(100vw-1rem))] max-w-[calc(100vw-1rem)] overflow-y-auto py-1',
               'rounded-xl border border-slate-200 bg-white shadow-lg outline-none',
               'transition-all duration-150 animate-in fade-in zoom-in-95',
-              align === 'right' ? 'right-0' : 'left-0',
               className,
             )}
           >
             {children}
-          </div>
+          </div>,
+          document.body,
         )}
       </div>
     </DropdownContext.Provider>
@@ -233,7 +253,7 @@ function DropdownItem({
       disabled={disabled}
       onClick={handleClick}
       className={cn(
-        'w-full flex items-center gap-2.5 px-3 py-2 text-left text-sm font-medium',
+        'w-full flex items-center gap-2.5 px-3 py-2 text-start text-sm font-medium',
         'transition-colors duration-150 outline-none cursor-pointer',
         'disabled:cursor-not-allowed disabled:opacity-50',
         danger
@@ -244,7 +264,7 @@ function DropdownItem({
       {...props}
     >
       {icon && <span className="size-4 shrink-0 text-slate-400">{icon}</span>}
-      <span className="flex-1 truncate">{children}</span>
+      <span className="min-w-0 flex-1 truncate">{children}</span>
     </button>
   )
 }

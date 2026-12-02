@@ -440,7 +440,8 @@ describe('posts experience', () => {
 
     await user.click(like)
     await waitFor(() => expect(like).toHaveAttribute('aria-pressed', 'true'))
-    expect(like).toHaveClass('bg-indigo-50', 'text-indigo-600')
+    expect(like).toHaveClass('post-like-active')
+    expect(like).not.toHaveClass('text-emerald-600')
     await waitFor(() => expect(likeCount).toHaveTextContent('25'))
 
     await user.click(dislike)

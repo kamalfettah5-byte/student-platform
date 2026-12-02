@@ -7,12 +7,14 @@ import { useAuth } from '../../../context/AuthContext'
 import { formatDate } from '../../../utils/formatDate'
 import * as eventsService from '../events.service'
 import EventRegistrationDialog from '../components/EventRegistrationDialog'
+import { useTranslation } from '../../../context/PreferencesContext'
 
 const pageLoadedAt = Date.now()
 
 function EventDetailsPage() {
   const { eventId } = useParams()
   const { currentUser } = useAuth()
+  const t = useTranslation()
   const location = useLocation()
   const [event, setEvent] = useState(null)
   const [isRegistered, setIsRegistered] = useState(false)
@@ -83,27 +85,27 @@ function EventDetailsPage() {
         to={ROUTES.EVENTS}
         className="inline-flex min-h-10 items-center rounded-lg px-3 text-sm font-semibold text-indigo-700 hover:bg-indigo-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
       >
-        ← All events
+        ← {t('All events')}
       </Link>
 
       {loading ? (
-        <Card role="status" className="text-sm text-slate-500">Loading event…</Card>
+        <Card role="status" className="text-sm text-slate-500">{t('Loading event…')}</Card>
       ) : error && !event ? (
         <Alert
           variant="danger"
-          title="Event unavailable"
+          title={t('Event unavailable')}
           action={<Button size="sm" variant="outline" onClick={() => {
             setLoading(true)
             setError('')
             setReload((count) => count + 1)
-          }}>Try again</Button>}
+          }}>{t('Try again')}</Button>}
         >
-          {error}
+          {t(error)}
         </Alert>
       ) : event && (
         <>
-          {error && <Alert variant="danger">{error}</Alert>}
-          {success && <Alert variant="success">{success}</Alert>}
+          {error && <Alert variant="danger">{t(error)}</Alert>}
+          {success && <Alert variant="success">{t(success)}</Alert>}
           <Card padding="none" className="overflow-hidden rounded-2xl">
             {event.imageUrl && (
               <img src={event.imageUrl} alt="" className="max-h-[28rem] w-full bg-slate-100 object-cover" />
@@ -112,33 +114,33 @@ function EventDetailsPage() {
               <header>
                 <div className="flex flex-wrap items-center gap-2">
                   <Badge variant={event.status === 'CANCELLED' ? 'danger' : isUpcoming ? 'success' : 'default'}>
-                    {event.status === 'CANCELLED' ? 'Cancelled' : isUpcoming ? 'Upcoming' : 'Past event'}
+                    {t(event.status === 'CANCELLED' ? 'Cancelled' : isUpcoming ? 'Upcoming' : 'Past event')}
                   </Badge>
-                  {isRegistered && <Badge variant="success">You’re registered</Badge>}
+                  {isRegistered && <Badge variant="success">{t('You’re registered')}</Badge>}
                 </div>
-                <p className="mt-4 text-sm font-semibold text-indigo-600">{event.organizer || 'Campus event'}</p>
+                <p className="mt-4 text-sm font-semibold text-indigo-600">{event.organizer || t('Campus event')}</p>
                 <h1 className="mt-1 text-2xl font-bold tracking-tight text-slate-950 sm:text-3xl">{event.title}</h1>
               </header>
 
               <dl className="grid gap-4 rounded-xl bg-slate-50 p-4 sm:grid-cols-3">
                 <div>
-                  <dt className="text-xs font-semibold uppercase tracking-wide text-slate-400">Date &amp; time</dt>
+                  <dt className="text-xs font-semibold uppercase tracking-wide text-slate-400">{t('Date & time')}</dt>
                   <dd className="mt-1 text-sm font-semibold text-slate-800">
                     {formatDate(event.date, { weekday: 'long', hour: '2-digit', minute: '2-digit' })}
                   </dd>
                 </div>
                 <div>
-                  <dt className="text-xs font-semibold uppercase tracking-wide text-slate-400">Location</dt>
+                  <dt className="text-xs font-semibold uppercase tracking-wide text-slate-400">{t('Location')}</dt>
                   <dd className="mt-1 break-words text-sm font-semibold text-slate-800">{event.location}</dd>
                 </div>
                 <div>
-                  <dt className="text-xs font-semibold uppercase tracking-wide text-slate-400">Participants</dt>
+                  <dt className="text-xs font-semibold uppercase tracking-wide text-slate-400">{t('Participants')}</dt>
                   <dd className="mt-1 text-sm font-semibold text-slate-800">{event.participantCount ?? 0}</dd>
                 </div>
               </dl>
 
               <section aria-labelledby="event-description-heading">
-                <h2 id="event-description-heading" className="text-base font-bold text-slate-900">About this event</h2>
+                <h2 id="event-description-heading" className="text-base font-bold text-slate-900">{t('About this event')}</h2>
                 <p className="mt-2 whitespace-pre-wrap text-sm leading-7 text-slate-600">{event.description}</p>
               </section>
 
@@ -146,12 +148,12 @@ function EventDetailsPage() {
                 <div className="flex flex-col gap-3 border-t border-slate-100 pt-5 sm:flex-row sm:items-center">
                   {isRegistered ? (
                     <Button variant="outline" onClick={() => setConfirmCancel(true)}>
-                      Cancel participation
+                      {t('Cancel participation')}
                     </Button>
                   ) : (
-                    <Button onClick={() => setSelectedEvent(event)}>Register for this event</Button>
+                    <Button onClick={() => setSelectedEvent(event)}>{t('Register for this event')}</Button>
                   )}
-                  <p className="text-xs text-slate-500">A valid phone number is required to complete registration.</p>
+                  <p className="text-xs text-slate-500">{t('A valid phone number is required to complete registration.')}</p>
                 </div>
               )}
             </div>
@@ -171,9 +173,9 @@ function EventDetailsPage() {
         isOpen={confirmCancel}
         onClose={() => setConfirmCancel(false)}
         onConfirm={handleCancelRegistration}
-        title="Cancel event registration?"
-        message={`You will lose your place for ${event?.title || 'this event'}.`}
-        confirmText="Cancel registration"
+        title={t('Cancel event registration?')}
+        message={t('You will lose your place for {event}.', { event: event?.title || t('this event') })}
+        confirmText={t('Cancel registration')}
         isLoading={savingCancel}
         variant="warning"
       />

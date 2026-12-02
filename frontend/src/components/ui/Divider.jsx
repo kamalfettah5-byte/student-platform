@@ -17,7 +17,7 @@ function Divider({
         aria-orientation="vertical"
         className={cn(
           'inline-block h-full min-h-[1rem] w-px self-stretch bg-slate-200',
-          dashed && 'border-l border-dashed border-slate-300 bg-transparent',
+          dashed && 'border-s border-dashed border-slate-300 bg-transparent',
           className,
         )}
         {...props}

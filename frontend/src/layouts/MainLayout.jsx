@@ -8,6 +8,7 @@ import { useAuth } from '../context/AuthContext'
 import { isRepresentative } from '../constants/navigation'
 import { ROUTES } from '../constants/routes'
 import { USER_ROLES } from '../constants/roles'
+import { useTranslation } from '../context/PreferencesContext'
 
 function getMobileActions(user) {
   if (user?.role === USER_ROLES.ASSOCIATION) {
@@ -39,16 +40,17 @@ function getMobileActions(user) {
  */
 function MainLayout() {
   const { currentUser } = useAuth()
+  const t = useTranslation()
   const mobileActions = getMobileActions(currentUser)
 
   return (
-    <div className="min-h-screen bg-[#f3f5f9] xl:px-6 xl:py-5">
+    <div className="nexus-app-shell min-h-screen bg-[#f3f5f9] xl:px-6 xl:py-5">
       {/* Skip to content link for keyboard / screen-reader users */}
       <a
         href="#main-content"
-        className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:rounded-lg focus:bg-violet-600 focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-white focus:shadow-lg focus:outline-none"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:start-4 focus:z-50 focus:rounded-lg focus:bg-violet-600 focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-white focus:shadow-lg focus:outline-none"
       >
-        Skip to main content
+        {t('Skip to main content')}
       </a>
 
       <div className="mx-auto grid min-h-screen w-full max-w-[1760px] grid-cols-1 grid-rows-[72px_auto] lg:grid-cols-[224px_minmax(0,1fr)] xl:min-h-[calc(100vh-40px)] xl:grid-cols-[244px_minmax(0,1fr)] xl:grid-rows-[70px_auto] xl:gap-x-6">
